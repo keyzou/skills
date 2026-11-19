@@ -30,7 +30,7 @@ When a lesson fits both a check and prose, build the check.
 
 The **code area** is the folder whose `AGENTS.md`/`CLAUDE.md` governs the code (a subfolder can have its own); its `CODING_STANDARDS.md` sits beside that file. When the file is missing, your first environment task creates it, before any review brief cites it.
 
-Before recording a lesson, search the code area's environment and every other `<repo>-*/notes.md` for it. Already in the environment: delete it. Seen before, in this goal or another: it is a **second sighting**, so **promote** it in the current fix round (see Adversarial review), or queue an environment task now when no review raised it, and delete every copy from the notes.
+Before recording a lesson, search the code area's environment and every other notes file for this repo (a `<repo>-*` folder, or notes citing the repo's path; older goals predate the prefix) for it. Already in the environment: delete it. Seen before, in this goal or another: it is a **second sighting**, so **promote** it in the current fix round (see Adversarial review), or queue an environment task now when no review raised it, and delete every copy from the notes.
 
 When the goal closes, walk Lessons: promote each through an environment task, delete it, or keep it with a one-line reason the environment cannot hold it (a quota, a step only the user can take). A new goal reads its siblings' notes and copies none of their lessons.
 
