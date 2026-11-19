@@ -7,43 +7,67 @@
 #   so a link there with a source skill's name is a duplicate and is removed.
 # - Dead symlinks in any of these folders are removed.
 #
-# Usage: sync-skills [--dry-run]
+# Usage: sync-skills [--dry-run | --check] [--quiet]
+#   --dry-run  print what would change, change nothing
+#   --check    same, and exit 1 when anything would change (the nightly check and CI use this)
+#   --quiet    print only changes (the git hooks use this)
+# The repo's githooks/ run `sync-skills --quiet` after every commit, merge and checkout
+# (enable once per clone: git config core.hooksPath githooks).
 set -euo pipefail
 SRC="$HOME/.agents/skills"
 LINKED=("$HOME/.claude/skills" "$HOME/.claude-jbp/skills")
 NATIVE=("$HOME/.pi/agent/skills" "$HOME/.codex/skills")
-DRY=0; [[ ${1:-} == --dry-run ]] && DRY=1
-run() { if ((DRY)); then echo "  would: $*"; else "$@"; fi; }
+DRY=0 CHECK=0 QUIET=0 CHANGES=0
+for arg in "$@"; do
+  case $arg in
+    --dry-run) DRY=1 ;;
+    --check) DRY=1 CHECK=1 ;;
+    --quiet) QUIET=1 ;;
+    -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "sync-skills: unknown option $arg (see --help)" >&2; exit 2 ;;
+  esac
+done
+header() { ((QUIET)) || echo "$1"; }
+change() { # message, then the command to run
+  local msg=$1; shift
+  CHANGES=$((CHANGES + 1))
+  if ((DRY)); then echo "  would $msg"; else echo "  $msg"; "$@"; fi
+}
 
 for dir in "${LINKED[@]}" "${NATIVE[@]}"; do
   [[ -d $dir ]] || continue
-  echo "$dir"
+  header "$dir"
   for entry in "$dir"/*; do
-    if [[ -L $entry && ! -e $entry ]]; then echo "  dead link: ${entry##*/}"; run rm "$entry"; fi
+    if [[ -L $entry && ! -e $entry ]]; then change "remove dead link: $entry" rm "$entry"; fi
   done
 done
 
 for dir in "${LINKED[@]}"; do
   [[ -d $dir ]] || continue
-  echo "$dir"
+  header "$dir"
   for skill in "$SRC"/*; do
     name=${skill##*/} target="$dir/$name"
     if [[ -L $target ]]; then
       [[ $(readlink -f "$target") == $(readlink -f "$skill") ]] && continue
-      echo "  repoint: $name ($(readlink "$target"))"; run ln -sfn "$skill" "$target"
+      change "repoint: $target ($(readlink "$target"))" ln -sfn "$skill" "$target"
     elif [[ -e $target ]]; then
-      echo "  kept, real folder with the same name: $target"
+      ((QUIET)) || echo "  kept, real folder with the same name: $target"
     else
-      echo "  link: $name"; run ln -s "$skill" "$target"
+      change "link: $target" ln -s "$skill" "$target"
     fi
   done
 done
 
 for dir in "${NATIVE[@]}"; do
   [[ -d $dir ]] || continue
-  echo "$dir"
+  header "$dir"
   for skill in "$SRC"/*; do
     target="$dir/${skill##*/}"
-    if [[ -L $target ]]; then echo "  duplicate of the native ~/.agents/skills: ${skill##*/}"; run rm "$target"; fi
+    if [[ -L $target ]]; then change "remove duplicate of the native ~/.agents/skills: $target" rm "$target"; fi
   done
 done
+
+if ((CHECK && CHANGES)); then
+  echo "sync-skills: $CHANGES skill link(s) out of sync; run ~/.agents/bin/sync-skills" >&2
+  exit 1
+fi

@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Relink every agent's skill folders after the skills tree changes; prints only what it changed.
+"$(git rev-parse --show-toplevel)/bin/sync-skills" --quiet || echo "sync-skills failed; run it by hand" >&2

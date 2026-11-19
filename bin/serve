@@ -1,0 +1,144 @@
+#!/usr/bin/env -S python3 -I
+"""Run a server the user will open as a systemd user unit, and print the Tailscale URL once it answers.
+
+    serve NAME [--port N] [--cwd DIR] [--path /p] [--wait S] -- COMMAND...   run COMMAND as unit serve-NAME
+    serve NAME --static DIR [--port N] [--path /p]                           serve a folder over HTTP
+    serve --stop NAME
+    serve --list
+
+Starting a NAME that already runs restarts it, so the URL never shows an old build. The unit outlives
+the agent session. COMMAND gets PORT in its environment when --port is given. Without --port, the URL
+uses the first TCP port the unit listens on. When the unit dies, listens only on localhost, or does not
+answer over Tailscale within --wait seconds, serve prints the unit's last log lines, stops it, and exits 1.
+"""
+import argparse, json, os, re, shlex, socket, subprocess, sys, time
+
+def sh(*cmd, check=False):
+    return subprocess.run(cmd, capture_output=True, text=True, check=check)
+
+def unit(name):
+    return f"serve-{name}"
+
+def tailscale():
+    st = json.loads(sh('tailscale', 'status', '--json', check=True).stdout)
+    ips = st['Self'].get('TailscaleIPs') or []
+    return st['Self']['DNSName'].rstrip('.'), next((i for i in ips if ':' not in i), ips[0] if ips else None)
+
+def pids(u):
+    cg = sh('systemctl', '--user', 'show', '-p', 'ControlGroup', '--value', u).stdout.strip()
+    found = set()
+    for root, _, files in os.walk('/sys/fs/cgroup' + cg) if cg else []:
+        if 'cgroup.procs' in files:
+            found |= {int(p) for p in open(os.path.join(root, 'cgroup.procs')).read().split()}
+    return found
+
+def listening(pidset):
+    """(address, port) pairs the given processes listen on."""
+    out = []
+    for line in sh('ss', '-ltnpH').stdout.splitlines():
+        cols = line.split()
+        if len(cols) < 6 or not any(int(p) in pidset for p in re.findall(r'pid=(\d+)', line)):
+            continue
+        addr, _, port = cols[3].rpartition(':')
+        out.append((addr.strip('[]'), int(port)))
+    return out
+
+def active(u):
+    return sh('systemctl', '--user', 'is-active', u).stdout.strip() in ('active', 'activating')
+
+def journal(u, n=30):
+    return sh('journalctl', '--user', '-u', u, '-n', str(n), '--no-pager', '-o', 'cat').stdout
+
+def probe(host, port, path):
+    for scheme in ('http', 'https'):
+        r = sh('curl', '-ksS', '-o', '/dev/null', '-w', '%{http_code}', '-m', '5', f'{scheme}://{host}:{port}{path}')
+        if r.returncode == 0 and r.stdout not in ('', '000'):
+            return scheme, r.stdout
+    return None, None
+
+def stop(u):
+    sh('systemctl', '--user', 'stop', u)
+    sh('systemctl', '--user', 'reset-failed', u)
+
+def free_port():
+    with socket.socket() as s:
+        s.bind(('0.0.0.0', 0))
+        return s.getsockname()[1]
+
+def fail(u, msg):
+    print(f"serve: {msg}\n--- last log lines of {u} ---\n{journal(u)}", file=sys.stderr)
+    stop(u)
+    sys.exit(1)
+
+def main():
+    argv = sys.argv[1:]
+    cmd = argv[argv.index('--') + 1:] if '--' in argv else []
+    argv = argv[:argv.index('--')] if '--' in argv else argv
+    ap = argparse.ArgumentParser(prog='serve', description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('name', nargs='?')
+    ap.add_argument('--port', type=int)
+    ap.add_argument('--cwd', default=os.getcwd())
+    ap.add_argument('--path', default='/')
+    ap.add_argument('--static')
+    ap.add_argument('--wait', type=int, default=60)
+    ap.add_argument('--stop', action='store_true')
+    ap.add_argument('--list', action='store_true')
+    a = ap.parse_args(argv)
+
+    if a.list:
+        units = sh('systemctl', '--user', 'list-units', 'serve-*', '--no-legend', '--plain').stdout.split('\n')
+        host, _ = tailscale()
+        for line in filter(None, units):
+            u = line.split()[0].removesuffix('.service')
+            ports = sorted({p for _, p in listening(pids(u))})
+            print(u, ' '.join(f'http://{host}:{p}/' for p in ports) or '(no port)')
+        return
+    if not a.name:
+        ap.error('NAME is required')
+    u = unit(a.name)
+    if a.stop:
+        stop(u)
+        print(f"stopped {u}")
+        return
+    if a.static:
+        a.port = a.port or free_port()
+        cmd = ['python3', '-m', 'http.server', str(a.port), '--bind', '0.0.0.0', '--directory', os.path.abspath(a.static)]
+    if not cmd:
+        ap.error('give a COMMAND after --, or --static DIR')
+    path = a.path if a.path.startswith('/') else '/' + a.path
+
+    stop(u)  # restart semantics: the URL always serves the current build
+    run = ['systemd-run', '--user', f'--unit={u}', '--collect', f'--working-directory={os.path.abspath(a.cwd)}',
+           '--setenv=PATH', '--setenv=HOME', '-p', 'KillMode=control-group']
+    if a.port:
+        run.append(f'--setenv=PORT={a.port}')
+    r = sh(*run, '--', *cmd)
+    if r.returncode:
+        sys.exit(f"serve: systemd-run failed: {r.stderr.strip()}")
+
+    host, ip = tailscale()
+    deadline, ports = time.time() + a.wait, []
+    while time.time() < deadline:
+        if not active(u):
+            fail(u, f"{u} exited before listening")
+        ports = [(ad, p) for ad, p in listening(pids(u)) if not a.port or p == a.port]
+        if ports:
+            break
+        time.sleep(1)
+    if not ports:
+        fail(u, f"{u} is running but listens on {'port %d' % a.port if a.port else 'no TCP port'} after {a.wait}s")
+    port = ports[0][1]
+    if all(ad in ('127.0.0.1', '::1', 'localhost') for ad, p in ports if p == port):
+        fail(u, f"{u} listens on localhost:{port} only, so Tailscale cannot reach it: bind 0.0.0.0 (e.g. --host 0.0.0.0)")
+    scheme, code = None, None
+    while time.time() < deadline + 10:
+        scheme, code = probe(ip, port, path)
+        if scheme:
+            break
+        time.sleep(1)
+    if not scheme:
+        fail(u, f"{u} listens on {port} but nothing answers at {ip}:{port}{path}")
+    print(f"{scheme}://{host}:{port}{path}  (HTTP {code}; also {scheme}://{ip}:{port}{path})")
+    print(f"unit {u}: logs `journalctl --user -u {u} -f`, stop `serve --stop {a.name}`; command: {shlex.join(cmd)}")
+
+main()
