@@ -30,9 +30,7 @@ When a lesson fits both a check and prose, build the check.
 
 The **code area** is the folder whose `AGENTS.md`/`CLAUDE.md` governs the code (a subfolder can have its own); its `CODING_STANDARDS.md` sits beside that file. When the file is missing, your first environment task creates it, before any review brief cites it.
 
-Before recording a lesson, search the code area's environment and every other notes file for this repo (a `<repo>-*` folder, or notes citing the repo's path; older goals predate the prefix) for it. Already in the environment: delete it. Seen before, in this goal or another: it is a **second sighting**, so **promote** it in the current fix round (see Adversarial review), or queue an environment task now when no review raised it, and delete every copy from the notes.
-
-When the goal closes, walk Lessons: promote each through an environment task, delete it, or keep it with a one-line reason the environment cannot hold it (a quota, a step only the user can take). A new goal reads its siblings' notes and copies none of their lessons.
+**Sibling notes** are every other notes file for this repo: a `<repo>-*` folder, or notes citing the repo's path (older goals predate the prefix).
 
 Update the notes on every state change, before you report it.
 
@@ -42,9 +40,10 @@ Update the notes on every state change, before you report it.
 
 On invocation and on every wake (a task finishing, a PR event, a schedule firing):
 
-1. Read the notes. If none exist, create them; ask the user for the goal only if the invocation doesn't state it.
+1. Read the notes. If none exist, create them, read the sibling notes, and copy none of their lessons; ask the user for the goal only if the invocation doesn't state it.
 2. Reconcile each In flight line against live state (`task_status`, `t3_thread_read`, `gh pr view`) and correct any drift.
 3. For each finished piece of work: read its result, record decisions and lessons, `unwatch_pull_request` if one was watched, archive its child thread with `t3_thread_organize`, and drop its line. Finished code work moves to its next stage of Adversarial review instead of dropping.
+   - Before recording a lesson, search the code area's environment and the sibling notes for it. Already in the environment: drop it. Seen before, in this goal or another: it is a **second sighting**, so **promote** it in the current fix round (see Adversarial review), or queue an environment task now when no review raised it, and delete every copy from the notes.
 
 Done when every In flight line carries a state you observed this turn.
 
@@ -76,6 +75,10 @@ A line with no live wake is **blind**: arm one, finish the work, or hand it to t
 
 Your message to the user is short: what changed, and any decision they owe.
 
+### 5. Close
+
+When the goal is done, walk Lessons: promote each through an environment task, delete it, or keep it with a one-line reason the environment cannot hold it (a quota, a step only the user can take). Done when every remaining lesson carries that reason.
+
 ## Adversarial review
 
 Every code change passes an **adversarial review** by a model from a different family than its author before its PR opens: a reviewer trained elsewhere has different blind spots. Pick the reviewer from `orchestrator_capabilities`: the strongest model of an enabled provider outside the author's family (Claude author → Codex; Codex author → Claude), at `high` effort or above in `target.options`. Record the pairing in Decisions and reuse it. With no second family enabled, put the choice to the user.
@@ -89,7 +92,7 @@ Each stage is an async `delegate_task` with `isolation: worktree`, so every hand
 
 Every review round is a fresh `delegate_task` with its own `clientRequestId` (`<slug>-review-r<N>`), and its prompt carries the original brief, all prior findings, the author's responses, and unresolved objections. You adjudicate each rebuttal: accept it, or carry the objection into the next round. After three rounds without `pass`, put the open objections to the user with your recommendation.
 
-Every finding class is a lesson (see Notes). On its second sighting, add its promotion to that round's findings as blocking, so the fix round ships the check or rule on the same branch as the code. A `pass` with a promotion pending still sends a fix round.
+Every finding class is a lesson (see Bearings). On its second sighting, add its promotion to that round's findings as blocking, so the fix round ships the check or rule on the same branch as the code. A `pass` with a promotion pending still sends a fix round.
 
 ## Schedules
 
