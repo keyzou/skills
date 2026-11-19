@@ -10,8 +10,6 @@ The goal is the whole spec built on one **integration branch**. Every ticket pas
 
 You are the **lead**: you plan, brief, adjudicate, merge and keep the notes. Implementer subagents write the code. Keep your context for judgement, and read code only as far as a brief or a merge needs.
 
-When T3 Code tools are listed (`delegate_task`, `watch_pull_request`), read [`T3.md`](T3.md) before step 1. It maps these steps onto T3's handles.
-
 The run outlives your context, so it keeps **notes**: read `~/.agents/docs/goal-notes.md` before step 1. The notes add a **Task graph** heading after Goal.
 
 The tickets are not a list of steps. They are a **task graph** with blocking relationships, so there is always a **frontier**: the unbuilt tickets whose blockers are all merged.
@@ -37,7 +35,7 @@ On the first invocation:
 1. Read the spec and tickets. Write the task graph and frontier into the notes, with each blocking edge and where it came from.
 2. Take out of the frontier every ticket already being built elsewhere. Look for an open PR or branch that names it, and for a sibling goal's In flight line. Record each one as an edge on that work, and ask the user whether to merge that work into the integration branch or wait for it to reach the default branch.
 3. (optional) Run an **exploration subagent** for the codebase files or external docs the tickets need. It saves markdown notes outside the repo, and their path goes into your notes so implementers can read them.
-4. In your own checkout, create the integration branch from the default branch tip, run the repo's worktree setup, and run the full suite to get a green baseline.
+4. In your own checkout (the lead's worktree, not the user's main clone), create the integration branch from the default branch tip, run the repo's worktree setup, and run the full suite to get a green baseline. Implementer worktrees start from your checkout's commit, so keep it on the integration branch tip while they run.
 5. Settle each choice a ticket leaves to its implementer that would change another ticket's shape: ask the user, or take it, per `AGENTS.md` › Questions and decisions.
 6. Look for environment improvements. Each becomes an **environment ticket**: kept in the notes rather than the tracker, on the frontier with no blockers, and built, reviewed and merged like any ticket. Candidates:
    - what the spec reveals: a check, a coding standard, a setup step every worktree repeats, a log or test database the implementers will need;
@@ -62,7 +60,7 @@ The brief points at the spec, the ticket, the notes and the exploration notes. I
 
 On each finished implementer:
 
-1. Check its report against git: the head SHA exists, and it contains the integration SHA it names.
+1. Check its report against git: the head SHA exists, and it contains the integration SHA it names. From here on, use the SHA rather than the branch name, which the harness may rename.
 2. Record its decisions, and make the changes it reports to the spec or ticket text in the tracker. A finding class that should change how the next ticket runs is a **lesson** (see the notes doc). A nit is not.
 3. Settle a `needs-decision` first: ask the user, or take it, per `AGENTS.md` › Questions and decisions.
 4. Send the following to a **fix implementer**: the settled decision, a lesson's **second sighting** (its promotion lands on the same branch, before merge), or a disputed finding. The fix implementer runs `git switch -c <branch>-r<N> <head SHA>`, fixes, and runs `sol-loop` on the new diff, except for a doc-only fix, which needs no new round.
