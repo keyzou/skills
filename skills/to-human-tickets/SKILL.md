@@ -1,6 +1,7 @@
 ---
 name: to-human-tickets
 description: Collaboratively turn a plan, spec, or conversation into human-owned tickets, written for a junior or senior reader, and publish the approved tickets to the configured tracker.
+disable-model-invocation: true
 ---
 
 # To Human Tickets
