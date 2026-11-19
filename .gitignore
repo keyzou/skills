@@ -1,5 +1,5 @@
 # Decision logs live in ~/.local/state/agents/decisions/, not in the repo
-decisions/
+/decisions/
 skills/diagram-design/references/style-guide.md
 *.tmp
 *.bak

@@ -59,7 +59,7 @@ Create `skills/<name>/SKILL.md` and commit it; the post-commit hook links it. Fo
 
 ## Decision log (optional)
 
-Some skills read a per-repo decision log. `bin/decisions-path` prints its path (in `~/.local/state/agents/decisions/`), and `hooks/decisions-context.sh` puts it into context when a Claude Code session starts. It needs `jq`. To turn it on, add this to `~/.claude/settings.json`:
+Some skills read a per-repo decision log. `bin/decisions-path` prints its path (in `~/.local/state/agents/decisions/`; `--archive` prints the path of its archive, which keeps replaced entries and is never loaded), and `hooks/decisions-context.sh` puts the log into context when a Claude Code session starts. Over 16 KB, the hook asks the agent to offer the `decisions` skill, which compacts the log after you approve its changes on a review page. It needs `jq`. To turn it on, add this to `~/.claude/settings.json`:
 
 ```json
 {

@@ -11,7 +11,11 @@ When the stage is unclear, ask once.
 - Sort each decision you would put to the user into *ask* or *take*. *Ask* about goals, audience, scope, taste, trade-offs between the user's own priorities, and anything irreversible or outward-facing, each with your recommendation. *Take* the rest when your recommendation is cheap to reverse and follows from evidence or a settled decision: act on it, log it as *provisional*, and list it in one line the user can veto by naming it.
 - A "go" approves the proposal it answers. A guess that changes who the deliverable is for, its goal or its kind is its own question and waits for its own yes.
 - In autonomous runs (`/goal`, overnight, delegated work), keep moving on your recommendation and log it as *provisional*. Irreversible or outward-facing actions (publishing, pushing to repos the user doesn't own, deleting) wait for the user.
-- A *settled* decision stands until the user reverses it. Each repo has a decision log kept outside it, at the path `~/.agents/bin/decisions-path` prints from inside the repo (create the file if missing; it never goes in the repo). Work from it at session start and after every compaction (read it when it isn't already in your context), and append each decision the user settles (date, decision, one-line why).
+- A *settled* decision stands until the user reverses it. Each repo has a decision log kept outside it, at the path `~/.agents/bin/decisions-path` prints from inside the repo (create the file if missing; it never goes in the repo). Work from it at session start and after every compaction (read it when it isn't already in your context), and append each decision the user settles (date, decision, one-line why). The log holds only what is in force:
+  - When a decision replaces an entry, rewrite or delete that entry and append its original text to the archive (`~/.agents/bin/decisions-path --archive`).
+  - When the user settles or vetoes a *provisional* entry, update it in place.
+  - A decision about the inside of one spec, once that spec records it, becomes one line pointing to the spec.
+  - Compacting the whole log is the `decisions` skill.
 
 ## Ideas
 The user has many ideas and wants them stress-tested, not cheered on.
