@@ -6,4 +6,4 @@ skills/diagram-design/references/style-guide.md
 # Agent logs live in ~/.local/state/agents/, not on GitHub
 sizing-log.jsonl
 correction-audit-log.jsonl
-AGENTS.md
+AGENTS.local.md

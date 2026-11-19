@@ -12,7 +12,7 @@ Learn from many threads how well models and efforts were matched to tasks, and i
 
 - The **sizing log**: `~/.local/state/agents/sizing-log.jsonl`, one line per `verdict` run. Drop every line a later line `supersedes`. Take the lines since the last `"type":"retro"` line for new evidence, and all lines for the scores.
 - The **run table**: `~/.agents/bin/t3-runs since <date>` (default 14 days back) gives every run's model, effort, status, duration and relation (`top`, `subagent`, `fork`, `side`). Delegations (`subagent`) are where the rules apply; `top` threads are the user's own pick, so report them apart.
-- The **rules**: the *Delegating* section of `~/.config/agents/AGENTS.md`, the single source of truth for tiers, and the `adopted` lists of earlier retro lines. Delegating skills (`council`, `sol-loop`, …) defer to the rules; read one only when a finding concerns its procedure.
+- The **rules**: the *Delegating* section of `~/.agents/AGENTS.md`, the single source of truth for tiers, and the `adopted` lists of earlier retro lines. Delegating skills (`council`, `sol-loop`, …) defer to the rules; read one only when a finding concerns its procedure.
 
 Done: the live log lines, the run counts per relation, model and effort, and the rules currently adopted.
 

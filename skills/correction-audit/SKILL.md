@@ -47,7 +47,7 @@ For each candidate you might propose:
 - **Confirm the evidence.** Find its quotes in `messages.md`. Readers sometimes take an agent's brief for the user's words.
 - **Find what exists.** `projects.tsv` maps each project folder to its working directory; a worktree folder belongs to the repo it was cut from. Look at:
   - hooks: both configs' `settings.json`, the repo's `.claude/settings.json`, its git hooks, its plugins' hooks;
-  - rules: `~/.config/agents/AGENTS.md`, the skills, the repo's `CLAUDE.md` / `AGENTS.md`;
+  - rules: `~/.agents/AGENTS.md` and `~/.agents/AGENTS.local.md`, the skills, the repo's `CLAUDE.md` / `AGENTS.md`;
   - the repo itself: its tests, its lint config, and `git log origin/main` since the first occurrence. A bug the user reported may already have a regression test.
 - **Score earlier adopted checks.** Take the checks in the log's `adopted` lists, plus any check `git log` shows was added in response to a correction. Compare how often the correction came up before and after. If it didn't fall, the check failed: say so. With no log, say there is nothing to score yet.
 

@@ -43,7 +43,7 @@ Pick exactly one:
 
 ## 5. Sizing
 
-Judge the model and the effort separately, against the tiers in the *Delegating* section of `~/.config/agents/AGENTS.md`.
+Judge the model and the effort separately, against the tiers in the *Delegating* section of `~/.agents/AGENTS.md`.
 
 - **What ran**: `~/.agents/bin/t3-runs thread <id>` prints each run's model and effort. Your own thread id is `currentThreadId` from `t3_thread_list`; a `/side` chat id resolves to its parent. When the work spans several threads (rounds r1, r2…), read every round's runs. An empty effort is *unknown*: say so rather than guess.
 - **What it needed**: classify the task as the thread shows it (Lookup, Routine, Hard), citing the evidence: did the brief dictate the fix, did the agent explore, how long did it take.
