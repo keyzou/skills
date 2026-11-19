@@ -1,5 +1,5 @@
 interface:
   display_name: "Implement Spec"
-  short_description: "Implement the result of /to-spec and /to-tickets in code."
+  short_description: "Build a spec and its tickets on one integration branch, with delegated implementers and cross-family review."
 policy:
   allow_implicit_invocation: false

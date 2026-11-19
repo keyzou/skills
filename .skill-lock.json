@@ -71,16 +71,6 @@
       "installedAt": "2026-10-16T08:18:31.016Z",
       "updatedAt": "2026-10-16T08:18:31.016Z"
     },
-    "implement-spec": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "skillPath": "skills/engineering/implement-spec/SKILL.md",
-      "skillFolderHash": "0cfefc751d0cb64f0c948ffcb17e13b94e778f08",
-      "pluginName": "mattpocock-skills",
-      "installedAt": "2026-10-16T08:18:31.017Z",
-      "updatedAt": "2026-10-16T08:18:31.017Z"
-    },
     "implement": {
       "source": "mattpocock/skills",
       "sourceType": "github",

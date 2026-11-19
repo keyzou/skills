@@ -47,6 +47,8 @@ Council members, when the `council` skill runs: Claude Opus, GPT Sol and Grok, e
 
 When a cheaper sub-agent's result fails its check or reads shaky, rerun the task once, one tier up, and work from that result.
 
+A goal that outlives one context (delegated builds, overnight runs, anything that must survive compaction) keeps *goal notes* on disk and promotes its lessons into the environment: follow `~/.agents/docs/goal-notes.md`.
+
 ## Method
 The user's projects are engineering, and the user brings you in to measure. A claim is worth the experiment behind it.
 - Primary data first: datamined tables, source code, logs, raw files, the running system. Web pages, wikis and forum posts give leads and cross-checks.
