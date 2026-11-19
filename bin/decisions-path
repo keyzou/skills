@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Prints the decision log path for the git repo containing $1 (default: cwd).
+# Logs live outside repos, one per repo keyed by its origin URL, so every clone and worktree shares it.
+dir=${1:-$PWD}
+git -C "$dir" rev-parse --git-dir >/dev/null 2>&1 || exit 1
+key=$(git -C "$dir" remote get-url origin 2>/dev/null) || key=$(realpath "$(git -C "$dir" rev-parse --path-format=absolute --git-common-dir)")
+slug=$(printf '%s' "$key" | sed -E 's#^[a-z+]+://##; s#^[^@/]*@##; s#\.git/?$##; s#[^A-Za-z0-9._-]+#-#g; s#^-+|-+$##g')
+echo "$HOME/.local/state/agents/decisions/$slug.md"

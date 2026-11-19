@@ -1,0 +1,15 @@
+[submodule "repos/dammyjay93-interface-design"]
+	path = repos/dammyjay93-interface-design
+	url = git@github.com:Dammyjay93/interface-design.git
+[submodule "repos/emilkowalski-skills"]
+	path = repos/emilkowalski-skills
+	url = git@github.com:emilkowalski/skills.git
+[submodule "repos/taste-skill"]
+	path = repos/taste-skill
+	url = git@github.com:Leonxlnx/taste-skill
+[submodule "repos/tstack"]
+	path = repos/tstack
+	url = git@github.com:t3dotgg/tstack.git
+[submodule "repos/vercel-labs-agent-skills"]
+	path = repos/vercel-labs-agent-skills
+	url = git@github.com:vercel-labs/agent-skills.git

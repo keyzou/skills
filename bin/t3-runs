@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Print the model, effort and outcome of T3 Code runs, read-only from the T3 state database.
+
+Usage:
+  t3-runs thread <thread-id>   runs of one thread; a /side chat id resolves to its parent thread
+  t3-runs self <thread-id>     runs of that exact thread, never resolved to a parent (a judge's own runs)
+  t3-runs since <YYYY-MM-DD>   every run requested on or after that date
+
+Output is TSV: thread_id, title, relation, model, effort, status, minutes, requested_at.
+relation is top, subagent, fork or side (the thread's lineage).
+"""
+import os
+import sqlite3
+import sys
+
+DB = os.path.expanduser("~/.t3/userdata/statev2.sqlite")
+
+RUNS = """
+select r.thread_id, t.title,
+  case when json_extract(t.payload_json,'$.lineage.sideChat') then 'side'
+       else coalesce(json_extract(t.payload_json,'$.lineage.relationshipToParent'),'top') end,
+  json_extract(r.payload_json,'$.modelSelection.model'),
+  (select json_extract(o.value,'$.value')
+     from json_each(json_extract(r.payload_json,'$.modelSelection.options')) o
+    where json_extract(o.value,'$.id') in ('effort','reasoningEffort')),
+  r.status,
+  round((julianday(r.completed_at) - julianday(r.requested_at)) * 1440, 1),
+  r.requested_at
+from orchestration_v2_projection_runs r
+join orchestration_v2_projection_threads t using (thread_id)
+"""
+
+
+def main(argv):
+    if len(argv) != 3 or argv[1] not in ("thread", "self", "since"):
+        sys.exit(__doc__)
+    db = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+    mode, arg = argv[1], argv[2]
+    if mode == "thread":
+        row = db.execute(
+            "select json_extract(payload_json,'$.lineage.sideChat'),"
+            " json_extract(payload_json,'$.lineage.parentThreadId')"
+            " from orchestration_v2_projection_threads where thread_id = ?",
+            (arg,),
+        ).fetchone()
+        if row is None:
+            sys.exit(f"no thread {arg}")
+        if row[0] and row[1]:
+            print(f"# {arg} is a /side chat; showing its parent {row[1]}", file=sys.stderr)
+            arg = row[1]
+        rows = db.execute(RUNS + " where r.thread_id = ? order by r.requested_at", (arg,))
+    elif mode == "self":
+        rows = db.execute(RUNS + " where r.thread_id = ? order by r.requested_at", (arg,))
+    else:
+        rows = db.execute(RUNS + " where r.requested_at >= ? order by r.requested_at", (arg,))
+    for r in rows:
+        print("\t".join("" if v is None else str(v) for v in r))
+
+
+if __name__ == "__main__":
+    main(sys.argv)

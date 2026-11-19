@@ -1,0 +1,36 @@
+# Openings of messages that agents, schedulers or T3 send into a thread, not the user.
+# One prefix per line, matched against the start of the message. Only openings that recur across runs and
+# name no client or project: a one-off brief stays in the data and readers skip it.
+Delegated task node
+Sign-off pickup
+Act as the
+Your whole task is in
+Your next task is in
+You are a 
+You are an 
+You are the 
+You are one 
+Read and follow
+Night heartbeat
+<artifact-content-authored
+Sync the fork
+Note: the T3 server
+Continue where you left off
+Routine quotidienne
+Sol HTTP adversarial
+Architecture review pickup
+[cmd /compact]
+[cmd /improve-codebase-architecture] Scheduled
+Review r1
+Review r2
+Review r3
+This session is being continued
+Caveat:
+You are in a side chat
+[timesheet-automation]
+Context handoff (full_thread_summary)
+Your turn ended while waiting
+Handoff from
+Brief from
+Update from the
+Routine « Patchs du jour »

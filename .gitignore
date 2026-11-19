@@ -1,0 +1,9 @@
+# Decision logs live in ~/.local/state/agents/decisions/, not in the repo
+decisions/
+skills/diagram-design/references/style-guide.md
+*.tmp
+*.bak
+# Agent logs live in ~/.local/state/agents/, not on GitHub
+sizing-log.jsonl
+correction-audit-log.jsonl
+AGENTS.md

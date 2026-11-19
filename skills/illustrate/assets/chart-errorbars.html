@@ -1,0 +1,40 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  /* T3 html_render: theme variables only, no page background, fixed pixel height. */
+  .chart { font: 13px var(--font-sans); color: var(--foreground); }
+  .chart h3 { font-size: 14px; font-weight: 600; margin: 0 0 2px; }
+  .chart p { margin: 0 0 10px; color: var(--muted-foreground); }
+  .chart svg { width: 100%; height: 190px; display: block; }
+  .axis line { stroke: var(--border); }
+  .axis text, .lbl { fill: var(--muted-foreground); font: 12px var(--font-sans); }
+  .name { fill: var(--foreground); font: 600 13px var(--font-sans); }
+  .noise { fill: var(--chart-1); opacity: .3; }
+  .dot-a { fill: var(--muted-foreground); } .dot-b { fill: var(--chart-1); }
+</style></head><body>
+<div class="chart">
+  <h3>Terminal-Bench 4.0 : xhigh → max</h3>
+  <p>Bande = ±2,6 points d'erreur standard autour de chaque score. Les bandes se chevauchent : même l'écart de Fable (3,1 points) reste dans le bruit.</p>
+  <!-- x scale: 48..64 points → 150..700 px (34.375 px/pt) -->
+  <svg viewBox="0 0 720 190" preserveAspectRatio="xMinYMin meet">
+    <g class="axis">
+      <line x1="150" y1="150" x2="700" y2="150"/>
+      <text x="150" y="168" text-anchor="middle">48</text><text x="287.5" y="168" text-anchor="middle">52</text>
+      <text x="425" y="168" text-anchor="middle">56</text><text x="562.5" y="168" text-anchor="middle">60</text>
+      <text x="700" y="168" text-anchor="middle">64</text>
+    </g>
+    <!-- Opus 5.5: xhigh 59.6, max 59.6 -->
+    <text class="name" x="0" y="54">Opus 5.5</text>
+    <rect class="noise" x="459.4" y="38" width="178.8" height="10" rx="3"/>
+    <rect class="noise" x="459.4" y="56" width="178.8" height="10" rx="3"/>
+    <circle class="dot-a" cx="548.8" cy="43" r="5"/><circle class="dot-b" cx="548.8" cy="61" r="5"/>
+    <text class="lbl" x="645" y="47">xhigh 59,6</text><text class="lbl" x="645" y="65">max 59,6</text>
+    <!-- Fable 5.1: xhigh 55.1, max 52.0 -->
+    <text class="name" x="0" y="119">Fable 5.1</text>
+    <rect class="noise" x="304.7" y="103" width="178.8" height="10" rx="3"/>
+    <rect class="noise" x="198.1" y="121" width="178.8" height="10" rx="3"/>
+    <circle class="dot-a" cx="394.1" cy="108" r="5"/><circle class="dot-b" cx="287.5" cy="126" r="5"/>
+    <text class="lbl" x="490" y="112">xhigh 55,1</text><text class="lbl" x="384" y="130">max 52,0</text>
+  </svg>
+</div>
+</body></html>

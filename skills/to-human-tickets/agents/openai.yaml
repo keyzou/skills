@@ -1,0 +1,6 @@
+interface:
+  display_name: "To Human Tickets"
+  short_description: "Shape a spec into human-owned tickets"
+  default_prompt: "Use $to-human-tickets to turn this spec into human-owned tickets with me."
+policy:
+  allow_implicit_invocation: false

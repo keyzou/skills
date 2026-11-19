@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  /* T3 html_render: theme variables only, no page background, fixed pixel height. */
+  .chart { font: 13px var(--font-sans); color: var(--foreground); }
+  .chart h3 { font-size: 14px; font-weight: 600; margin: 0 0 2px; }
+  .chart p { margin: 0 0 10px; color: var(--muted-foreground); }
+  .chart svg { width: 100%; height: 200px; display: block; }
+  .axis line, .grid { stroke: var(--border); }
+  .axis text, .lbl { fill: var(--muted-foreground); font: 12px var(--font-sans); }
+  .val { fill: var(--foreground); font: 600 13px var(--font-sans); }
+  .pt { fill: var(--chart-1); } .hot { fill: var(--destructive); }
+  .switch { stroke: var(--muted-foreground); stroke-dasharray: 4 4; }
+</style></head><body>
+<div class="chart">
+  <h3>devbox, température CPU (Tctl) le 5 nov.</h3>
+  <p>Le relevé à 88 °C tombe pendant une rafale de tests node + postgres. 18 s plus tard, le CPU est revenu à 63 °C.</p>
+  <!-- Three sparse readings: dots only. A line would invent the values between them. -->
+  <!-- x: 03:38:00..03:42:00 → 150..700 (2.2917 px/s); y: 50..100 °C → 160..20 (2.8 px/°C) -->
+  <svg viewBox="0 0 720 200" preserveAspectRatio="xMinYMin meet">
+    <g class="axis">
+      <line x1="150" y1="160" x2="700" y2="160"/>
+      <text x="150" y="178" text-anchor="middle">03:38</text><text x="287.5" y="178" text-anchor="middle">03:39</text>
+      <text x="425" y="178" text-anchor="middle">03:40</text><text x="562.5" y="178" text-anchor="middle">03:41</text>
+      <text x="700" y="178" text-anchor="middle">03:42</text>
+      <text x="138" y="164" text-anchor="end">50 °C</text><text x="138" y="80" text-anchor="end">80 °C</text>
+      <line class="grid" x1="150" y1="76" x2="700" y2="76" stroke-dasharray="2 4"/>
+    </g>
+    <line class="switch" x1="425" y1="20" x2="425" y2="160"/>
+    <text class="lbl" x="419" y="30" text-anchor="end">performance</text>
+    <text class="lbl" x="431" y="30">balanced</text>
+    <circle class="pt" cx="253" cy="118" r="5"/>
+    <circle class="hot" cx="640.4" cy="54.4" r="6"/>
+    <circle class="pt" cx="681.7" cy="124.4" r="5"/>
+    <text class="val" x="253" y="140" text-anchor="middle">65 °C</text>
+    <text class="lbl" x="253" y="104" text-anchor="middle">2296 tr/min</text>
+    <text class="val" x="632" y="50" text-anchor="end">88 °C · 3979 tr/min</text>
+    <text class="val" x="690" y="146" text-anchor="end">63 °C · 3695 tr/min</text>
+  </svg>
+  <p style="margin-top:6px">Heure du premier relevé à ±1 min. Limite du CPU : 105 °C.</p>
+</div>
+</body></html>
