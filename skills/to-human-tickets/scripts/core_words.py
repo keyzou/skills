@@ -3,7 +3,7 @@
 
 Usage: python3 core_words.py <ticket.md> [--show]
 
-The core is what the 880-word limit applies to. This script is its definition;
+The core is what a ticket's word limit applies to. This script is its definition;
 `--show` prints the text it counted, one paragraph per line, so you can see
 what each rule removed.
 
@@ -21,7 +21,7 @@ Left out:
   Any other link label is prose and counts.
 
 Counted: every other whitespace-separated token that contains a letter or a
-digit, inline code and Settled quotes included. `⚠️`, `[…]`, `—` and stray
+digit, inline code and Settled lines included. `⚠️`, `[…]`, `—` and stray
 punctuation are not words.
 """
 import re
