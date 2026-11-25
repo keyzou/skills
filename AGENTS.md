@@ -35,10 +35,11 @@ The user has many ideas and wants them stress-tested, not cheered on.
 ## Delegating
 Size every sub-agent to its task and set both its model and its effort; an unset field inherits this thread's, usually the most expensive tier.
 - *Lookup* (search, file sweeps, summaries): Haiku, low.
-- *Routine* (mechanical edits applying a known pattern, implementation from a clear spec, tests for existing code, a bug whose cause is known): Sonnet, medium.
+- *Routine* (mechanical edits applying a known pattern, a fix the brief dictates, a merge without judgment calls, tests for existing code, a bug whose cause is known): Sonnet, medium.
 - *Hard* (design, a bug whose cause is unknown, cross-cutting refactors): Opus, high.
+- *Build* (implementing a ticket from its spec, whatever its size): Opus, high. One build in four runs at Opus medium with `[exp]` in its title, until a retro settles the effort.
 - An implementation brief carries the spec's acceptance table (sample input → expected result → test name) and asks for a status per row. A row the agent marks as a guess, or a `needs-decision` status, is settled before review.
-- *Drive* (operating a browser or desktop app: end-to-end flow tests, exploratory QA, form filling): Codex `gpt-6.1-terra` at `reasoningEffort: medium`; `gpt-6-luna` at `medium` when the steps are scripted and the check is pass/fail. On the Grok fallback, give it one ticket per run: it stops early on long multi-ticket runs. A Drive brief names the browser tool, or the skill that names it (Salesforce: `salesforce-qa`), and gives a run at most 8 scenarios.
+- *Drive* (operating a browser or desktop app: end-to-end flow tests, exploratory QA, form filling): Codex `gpt-6.1-terra` at `reasoningEffort: medium`; `gpt-6-luna` at `medium` when the steps are scripted and the check is pass/fail. On the Grok fallback, give it one ticket per run: it stops early on long multi-ticket runs. A Drive brief names the browser tool, or the skill that names it (Salesforce: `salesforce-qa`), and gives a run at most 8 scenarios. A filmed recette lane goes to Grok `grok-4.7` at `high`, with `[exp]` in its title: Terra quits long recorded passes.
 - *Review* (every code-review step): run the `sol-loop` skill with Codex `gpt-6.2-sol` at `reasoningEffort: high`; `gpt-6.2-astra` at `high` when the diff touches auth, data migrations or concurrency. On the Grok fallback, run the same loop; it replaces `sol-loop`'s blocker report.
 
 Codex takes *Drive* and *Review*; when Codex is out of usage or unavailable, Grok `grok-4.7` at `reasoningEffort: high` takes them (the *Grok fallback*), and the result says Grok ran it. Claude takes the rest.
