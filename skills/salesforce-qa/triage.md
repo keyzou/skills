@@ -12,7 +12,7 @@ A red replay means the app and the scenario disagree, or the replay itself is wr
 
 | Cause | How you know | What follows |
 |---|---|---|
-| The app is wrong | The screen breaks what the scenario promises, and no ticket, spec or commit changed that promise. | KO. The replay stays as it is. Report the step, the evidence (page text, screenshot) and the commit deployed (sandbox stamp). |
+| The app is wrong | The screen breaks what the scenario promises, and no ticket, spec or commit changed that promise. | KO. The replay stays as it is. Report the step, the evidence (page text, screenshot) and the commit deployed (org stamp). |
 | The app changed on purpose | A ticket, spec or merged commit changed the behaviour or the label. Quote it. | Repair: the scenario text and the replay change in the same commit, and the replay keeps every check, expecting the new text or placement. |
 | The replay is wrong | A timing, a hidden duplicate, a lazy list read too early; the screen matches the scenario. | Fix the replay; three greens in a row. |
 | The org or data | Leftover test data, a deploy during the run (stamp changed), a missing user. | Clean up or restore, rerun once. |
