@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Find every interview round in the session transcripts and what the user replied.
 
-usage: extract.py --out DIR [--root DIR]... [--since YYYY-MM-DD] [--labels FILE] [--chunks N]
+usage: extract.py --out DIR [--root DIR]... [--since YYYY-MM-DD] [--labels FILE] [--rounds FILE] [--chunks N]
 
 A round is an assistant message holding `❓ **Q<n>` questions. Its format is `crux` when every question
 has a line starting with ⚠️ (the crux skill), else `grilling`. Writes to DIR:
@@ -9,6 +9,10 @@ has a line starting with ⚠️ (the crux skill), else `grilling`. Writes to DIR
                  `auto` (accepted_all | no_reply | None) and how many other sessions were live
   chunk<N>.md    the rounds a reader must label: not auto, and not already in --labels
 Round ids are `R<timestamp digits>`, stable across runs.
+
+Claude Code deletes a transcript about 30 days after its last message, so a round only found in the
+transcripts leaves the audit a month later. --rounds FILE is the round store: every run writes each
+round's counts there (no transcript text) and reads back the rounds whose transcript is gone.
 """
 import argparse, bisect, glob, hashlib, json, os, re, sys
 from datetime import datetime
@@ -51,7 +55,7 @@ def trunc(t, n):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True); ap.add_argument('--root', action='append')
-    ap.add_argument('--since', default=''); ap.add_argument('--labels'); ap.add_argument('--chunks', type=int, default=4)
+    ap.add_argument('--since', default=''); ap.add_argument('--labels'); ap.add_argument('--rounds'); ap.add_argument('--chunks', type=int, default=4)
     a = ap.parse_args()
     roots = a.root or [os.path.expanduser('~/.claude'), os.path.expanduser('~/.claude-jbp')]
     files = sorted(f for r in roots for f in glob.glob(os.path.join(r, 'projects', '**', '*.jsonl'), recursive=True) if '/subagents/' not in f)
@@ -101,8 +105,21 @@ def main():
         lo, hi = bisect.bisect_left(T, t - 1800), bisect.bisect_right(T, t + 1800)
         r['parallel'] = len({followups[i][1] for i in range(lo, hi)} - {r['file']})
         r['parallel_interviews'] = len({o['file'] for o in rounds if o['file'] != r['file'] and abs(epoch(o['ts']) - t) <= 3600})
+    gone = []
+    if a.rounds:
+        stored = {r['id']: r for r in map(json.loads, open(a.rounds)) if r} if os.path.exists(a.rounds) else {}
+        for r in rounds:
+            for k in ('parallel', 'parallel_interviews'):   # neighbouring transcripts can go first: keep the highest count seen
+                r[k] = max(r[k], stored.get(r['id'], {}).get(k, 0))
+            stored[r['id']] = {k: r[k] for k in ('id', 'ts', 'jbp', 'round', 'format', 'questions', 'auto', 'parallel', 'parallel_interviews')}
+        live = {r['id'] for r in rounds}
+        gone = [dict(r, gone=True) for i, r in sorted(stored.items()) if i not in live and r['ts'][:10] >= a.since]
+        os.makedirs(os.path.dirname(os.path.abspath(a.rounds)), exist_ok=True)
+        with open(a.rounds + '.tmp', 'w') as f:
+            for i in sorted(stored): f.write(json.dumps(stored[i]) + '\n')
+        os.replace(a.rounds + '.tmp', a.rounds)
     os.makedirs(a.out, exist_ok=True)
-    json.dump(rounds, open(os.path.join(a.out, 'windows.json'), 'w'), ensure_ascii=False)
+    json.dump(rounds + gone, open(os.path.join(a.out, 'windows.json'), 'w'), ensure_ascii=False)
     todo = [r for r in rounds if r['auto'] is None and not all((r['id'], q) in known for q in r['questions'])]
     for old in glob.glob(os.path.join(a.out, 'chunk*.md')): os.remove(old)
     chunks, sizes = [[] for _ in range(a.chunks)], [0] * a.chunks
@@ -116,6 +133,7 @@ def main():
     q = lambda rs: sum(len(r['questions']) for r in rs)
     print(f"rounds {len(rounds)} ({q(rounds)} questions) | formats: " + ', '.join(f"{f} {sum(r['format'] == f for r in rounds)}" for f in ('grilling', 'crux')))
     print(f"labelled by script: accepted_all {sum(r['auto'] == 'accepted_all' for r in rounds)} rounds, no_reply {sum(r['auto'] == 'no_reply' for r in rounds)} rounds")
+    if a.rounds: print(f"from the round store, transcript gone: {len(gone)} rounds ({q(gone)} questions)")
     print(f"already labelled: {sum(1 for r in rounds if r['auto'] is None and r not in todo)} rounds | to read: {len(todo)} rounds ({q(todo)} questions) in {written} chunks, words {[s for s in sizes if s]}")
 
 if __name__ == '__main__':

@@ -5,7 +5,8 @@ usage: aggregate.py --out DIR [--labels FILE] [--save]
 
 Reads DIR/windows.json (from extract.py), DIR/results*.json (the readers' rows) and the label
 store FILE (one JSON row per line: id, q, outcome, discussed, unsure). --save appends the new
-rows to FILE so the next run only reads new rounds.
+rows to FILE so the next run only reads new rounds. A round marked `gone` came from extract.py's
+round store: its transcript is deleted, so a question of it with no label is counted as lost.
 """
 import argparse, collections, glob, json, os, sys
 
@@ -20,7 +21,7 @@ def main():
     fresh = {}
     for f in sorted(glob.glob(os.path.join(a.out, 'results*.json'))):
         for r in json.load(open(f)): fresh[(r['id'], int(r['q']))] = dict(id=r['id'], q=int(r['q']), outcome=r['outcome'], discussed=bool(r.get('discussed')), unsure=bool(r.get('unsure')))
-    rows, missing, new = [], [], []
+    rows, missing, new, lost = [], [], [], 0
     for w in W:
         for q in w['questions']:
             k = (w['id'], q)
@@ -28,9 +29,11 @@ def main():
             elif w['auto'] == 'no_reply': lab = dict(outcome='no_reply', discussed=False, unsure=False)
             elif k in fresh: lab = fresh[k]; new.append(fresh[k])
             elif k in store: lab = store[k]
+            elif w.get('gone'): lost += 1; continue
             else: missing.append(k); continue
             rows.append(dict(w=w, q=q, o=lab['outcome'], d=bool(lab.get('discussed')), u=bool(lab.get('unsure'))))
     if missing: print(f"WARNING: {len(missing)} questions have no label yet, e.g. {missing[:3]}: run the readers on the chunks")
+    if lost: print(f"WARNING: {lost} questions left out: their transcript was deleted before a reader labelled them")
     if a.save and a.labels and new:
         os.makedirs(os.path.dirname(a.labels), exist_ok=True)
         with open(a.labels, 'a') as f:

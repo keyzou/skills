@@ -8,15 +8,15 @@ disable-model-invocation: true
 
 Two interview skills ask the user numbered questions: `grilling` (each question worded so "yes" accepts the recommendation) and `crux` (each question asks for what only the user knows). Both leave the same markers in the session transcripts. This audit reads those transcripts and reports, per **format**, what became of each question.
 
-Labels live in `~/.local/state/agents/grilling-audit/labels.jsonl`, so a round is read once and later runs only read new ones.
+Two files in `~/.local/state/agents/grilling-audit/` carry the audit from one run to the next: `labels.jsonl`, so a round is read once, and `rounds.jsonl`, each round's counts. Claude Code deletes a transcript about 30 days after its last message; a round extracted before that stays in every later report, and one never extracted is lost.
 
 ## 1. Extract
 
 ```bash
-python3 -I <skill dir>/scripts/extract.py --out <scratchpad>/grilling-audit --labels ~/.local/state/agents/grilling-audit/labels.jsonl
+python3 -I <skill dir>/scripts/extract.py --out <scratchpad>/grilling-audit --labels ~/.local/state/agents/grilling-audit/labels.jsonl --rounds ~/.local/state/agents/grilling-audit/rounds.jsonl
 ```
 
-It covers both Claude configs (`~/.claude`, `~/.claude-jbp`); `--since YYYY-MM-DD` narrows the period. Rounds answered by one short blanket reply, or by nothing, are labelled by the script. The rest land in `chunk<N>.md`. Done when it prints how many rounds are left to read.
+It covers both Claude configs (`~/.claude`, `~/.claude-jbp`); `--since YYYY-MM-DD` narrows the period. Rounds answered by one short blanket reply, or by nothing, are labelled by the script. The rest land in `chunk<N>.md`. Done when it prints how many rounds are left to read. Read them in this run: a round whose transcript goes before a reader labels it leaves the report.
 
 ## 2. Read
 
