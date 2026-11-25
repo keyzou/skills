@@ -1,0 +1,5 @@
+interface:
+  display_name: "Grilling Audit"
+  short_description: "Measure how the user answers interview rounds, per format"
+policy:
+  allow_implicit_invocation: false

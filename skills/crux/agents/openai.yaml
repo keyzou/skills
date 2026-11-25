@@ -1,0 +1,5 @@
+interface:
+  display_name: "Crux"
+  short_description: "Interview that asks only what you alone know, and writes its docs"
+policy:
+  allow_implicit_invocation: false
