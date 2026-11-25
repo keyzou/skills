@@ -28,13 +28,17 @@ function sf(args: string[]): any {
 }
 
 /** Refuse anything that is not a sandbox: replays write test data. */
+let sandboxChecked = false;
 function assertSandbox() {
+  if (sandboxChecked) return;
   const org = sf(['data', 'query', '-o', ORG, '-q', 'SELECT IsSandbox FROM Organization']).records[0];
   if (!org.IsSandbox) throw new Error(`${ORG} is not a sandbox: replays run in sandboxes only`);
+  sandboxChecked = true;
 }
 
 /** Run anonymous Apex; returns the JSON it printed with System.debug('RESULT:' + JSON.serialize(...)). */
 export function apex(code: string): any {
+  assertSandbox();
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'apex-')), 'run.apex');
   fs.writeFileSync(file, code);
   const result = sf(['apex', 'run', '-o', ORG, '-f', file]);
@@ -84,9 +88,21 @@ export class SalesforceSession {
     if (users.length !== 1) throw new Error(`Login As: ${users.length} active users named ${userName}`);
     const orgId = soql('SELECT Id FROM Organization')[0].Id;
     const home = encodeURIComponent('/lightning/page/home');
-    await this.page.goto(`${this.origin}/servlet/servlet.su?oid=${orgId}&suorgadminid=${users[0].Id}&retURL=${home}&targetURL=${home}`, { waitUntil: 'domcontentloaded' });
-    await this.page.waitForURL(/\/lightning\/page\/home/, { timeout: 90_000 });
-    await this.page.getByRole('searchbox').or(this.page.getByRole('button', { name: /^(Rechercher|Search)/ })).first().waitFor({ timeout: 60_000 });
+    for (let attempt = 1; ; attempt++) {
+      if (attempt > 1) {
+        await adminSession(this.page);
+        await this.page.goto(`${this.origin}/lightning/r/User/${users[0].Id}/view`, { waitUntil: 'domcontentloaded' });
+        await this.page.getByRole('heading', { name: /\S/ }).first().waitFor({ state: 'visible', timeout: 60_000 });
+        if (await this.page.getByText(LOGIN_AS_BANNER(userName)).count()) throw new Error(`Login As ${userName}: could not get back to the admin session before retrying`);
+      }
+      await this.page.goto(`${this.origin}/servlet/servlet.su?oid=${orgId}&suorgadminid=${users[0].Id}&retURL=${home}&targetURL=${home}`, { waitUntil: 'domcontentloaded' });
+      await this.page.waitForURL(/\/lightning\/page\/home/, { timeout: 30_000 }).catch(() => this.page.goto(`${this.origin}/lightning/page/home`, { waitUntil: 'domcontentloaded' }));
+      await this.page.waitForURL(/\/lightning\/page\/home/, { timeout: 60_000 });
+      await this.page.getByRole('searchbox').or(this.page.getByRole('button', { name: /^(Rechercher|Search)/ })).first().waitFor({ timeout: 60_000 });
+      await this.page.goto(`${this.origin}/lightning/r/User/${users[0].Id}/view`, { waitUntil: 'domcontentloaded' });
+      if (await this.page.getByText(LOGIN_AS_BANNER(userName)).first().waitFor({ state: 'visible', timeout: 20_000 }).then(() => true, () => false)) return;
+      if (attempt === 3) throw new Error(`Login As ${userName}: the banner never showed after 3 attempts (still the admin session)`);
+    }
   }
 
   /** The Login As banner shows on record pages (not always on Home): call it after opening a record. */
