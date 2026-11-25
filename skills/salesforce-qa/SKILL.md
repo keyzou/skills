@@ -45,6 +45,7 @@ The tools live in a replays folder: the repo's own, or for a repo without one a 
 - Setup pages may open in a new tab: navigate the same tab to the Setup URL instead. Some Setup content (a field's detail page) renders in an iframe: `page.frameLocator('iframe[title]')`. Setup quick search filters on Enter.
 - An absent action: open the header's actions menu first, then count `getByText('<action>', { exact: true })` (text matches whatever role the action would have).
 - A save can refresh late: look again after 5 s, then 15 s, before calling something missing.
+- A report chart on a record page shows a cached snapshot, stamped « Depuis : <heure> ». Refresh it with the button inside its own card (several cards have an « Actualiser » button), then read it only once that time is later than the save under test.
 - Quote labels as the screen shows them (« Historique Compte personnel », « Adresse postale »), never from memory of standard Salesforce.
 
 ## Data
