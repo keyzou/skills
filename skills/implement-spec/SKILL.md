@@ -86,8 +86,9 @@ Your message to the user is short: what changed, and any decision they owe.
 Once every ticket is merged:
 
 1. Run the `code-review` skill on the integration branch, and fix every issue it raises in a single implementer that ends with `sol-loop`.
-2. If a draft PR exists, mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
-3. Walk the Lessons, as the notes doc's last section says.
-4. Remove each implementer worktree whose branch is merged and whose status is clean. List the others for the user.
+2. Run the acceptance step the repo's `AGENTS.md` names, if it names one (for example: write or update the replay of each recette scenario the spec touches), on the integration tip, as a Drive task. Its result goes in the PR description; a red result is adjudicated like a ticket.
+3. If a draft PR exists, mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
+4. Walk the Lessons, as the notes doc's last section says.
+5. Remove each implementer worktree whose branch is merged and whose status is clean. List the others for the user.
 
 Done when every ticket is resolved, no In flight line remains, and every remaining lesson carries its reason.

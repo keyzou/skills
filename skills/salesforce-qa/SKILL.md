@@ -1,0 +1,51 @@
+---
+name: salesforce-qa
+description: Salesforce recette in a browser, on a sandbox. Use to play a scenario as an agent pass, to write its replay (a Playwright test), to triage a red replay, or to check anything on a Salesforce page.
+---
+
+# Salesforce QA
+
+A **scenario** is a numbered list of steps with expected results, in the repo's recette files. Three jobs act on it; read the file of the job you are doing:
+
+- **Pass**: play a scenario in the browser, as an agent, and report what the screen shows: [pass.md](pass.md).
+- **Replay**: write the scenario's replay, a Playwright test that plays it unattended: [replay.md](replay.md).
+- **Triage**: a replay went red; decide whether the app or the replay is wrong: [triage.md](triage.md).
+
+A feature is finished when each scenario it touches has a green replay. The full recette runs the replays (`npx playwright test` in the replays folder) and triages the red ones.
+
+## Écart
+
+An **écart** is a step whose text and the screen disagree while the behaviour looks right. It names its cause: `scénario` (the step's text is stale or wrong: give the corrected text), `données` (the data the step assumes is missing), `outil` (the browser could not show it). The human settles each écart: the scenario text changes, or it becomes a KO. Strictness is the step's text: a section, column or label the step does not mention is no écart; a label the step quotes and the screen spells differently is an écart `scénario`.
+
+## Project facts
+
+The repo's recette README (its `AGENTS.md`/`CLAUDE.md` names it) gives the sandbox alias, the recette users and what each plays, the data scripts, the scenario files, the replays folder and the command that stamps the sandbox state. Read it first.
+
+## Sessions
+
+- **Sandbox only.** The harness refuses an org whose `Organization.IsSandbox` is false; in a pass, the address bar domain contains `.sandbox.`.
+- **Admin** is the `sf` CLI user. `./explore.sh -s=<session> login` opens a browser on a fresh admin session. The frontdoor URL behind it carries a one-time token: `login` fetches it and masks it in the output, so you never print it, never `goto` it yourself, and never read the page URL while the login redirect runs.
+- **Recette users** are reached with Login As from the admin session, in the same tab: `<origin>/servlet/servlet.su?oid=<Organization Id>&suorgadminid=<User Id>&retURL=%2Flightning%2Fpage%2Fhome&targetURL=%2Flightning%2Fpage%2Fhome` (both Ids by SOQL; the org needs "Administrators Can Log in as Any User"). The banner « Connecté en tant que <Name> » shows on record pages: check it before each step a recette user plays. Its link « Se déconnecter en tant que <Name> » returns to the admin. In a replay: `sf.loginAs(name)`, `sf.expectLoggedInAs(name)`, `sf.backToAdmin()`.
+- One named browser session per agent, closed at the end (`./explore.sh -s=<session> close`).
+
+## Reading Lightning
+
+- Locate by role and accessible name. Playwright locators and playwright-cli snapshots pierce Lightning's shadow DOM. `./explore.sh generate-locator <ref>` turns a snapshot ref into the locator a replay uses.
+- Headings and card titles may render in capitals: match case-insensitively.
+- Related lists and lower cards load when scrolled into view. Scroll a section into view before reading it, and assert an absence only once a later section that is always present has loaded.
+- Some texts have hidden duplicates (a formatted name, a record number): use the role link or heading.
+- Grid column headers can measure zero height: read a column through its sort button (« Trier par : <colonne> »).
+- Setup pages may open in a new tab: navigate the same tab to the Setup URL instead. Some Setup content (a field's detail page) renders in an iframe: `page.frameLocator('iframe[title]')`. Setup quick search filters on Enter.
+- An absent action: open the header's actions menu first, then count `getByText('<action>', { exact: true })` (text matches whatever role the action would have).
+- A save can refresh late: look again after 5 s, then 15 s, before calling something missing.
+- Quote labels as the screen shows them (« Historique Compte personnel », « Adresse postale »), never from memory of standard Salesforce.
+
+## Data
+
+- Test data is created and deleted by script (anonymous Apex through `sf apex run`, or a replay's `beforeAll`/`afterAll`), named so it reads as test data (`RECETTE …`), and checked gone by SOQL at the end. Demo data is read, and changed only where a step says so.
+- SOQL is a separate check: it prepares a step (find an Id) or confirms after the screen did. A step seen only through SOQL is not OK.
+- Record the sandbox stamp (the README's command) at the start of a pass or a replay run. Passes and replay runs that write the same records run one after another.
+
+## playwright-cli
+
+Run it through `./explore.sh` in the replays folder: same Chromium as the replays, headless, 1280×800, with `--config` placed where the CLI reads it. Its own guide is `node_modules/@playwright/cli/skills/playwright-cli/SKILL.md`; read it once per session. `snapshot` writes a `.yml` file that `find <text>` searches. `goto` takes a full URL (`<origin>/lightning/r/Account/<Id>/view`).
