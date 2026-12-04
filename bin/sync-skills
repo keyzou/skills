@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Keep every agent's skill folder in step with ~/.agents/skills, the single source.
 #
-# - Linked folders (~/.claude/skills, ~/.claude-jbp/skills): each skill in the source gets a symlink;
-#   a symlink pointing elsewhere is repointed; a real folder of the same name is left alone and reported.
+# - Linked folders (~/.claude/skills, ~/.claude-jbp/skills, ~/.gemini/config/skills, ~/.grok/skills):
+#   each skill in the source gets a symlink; a symlink pointing elsewhere is repointed;
+#   a real folder of the same name is left alone and reported.
 # - Native readers (~/.pi/agent/skills, ~/.codex/skills) already load ~/.agents/skills themselves,
 #   so a link there with a source skill's name is a duplicate and is removed.
 # - Dead symlinks in any of these folders are removed.
@@ -18,7 +19,7 @@
 # (enable once per clone: git config core.hooksPath githooks).
 set -euo pipefail
 SRC="$HOME/.agents/skills"
-LINKED=("$HOME/.claude/skills" "$HOME/.claude-jbp/skills")
+LINKED=("$HOME/.claude/skills" "$HOME/.claude-jbp/skills" "$HOME/.gemini/config/skills" "$HOME/.grok/skills")
 NATIVE=("$HOME/.pi/agent/skills" "$HOME/.codex/skills")
 DRY=0 CHECK=0 QUIET=0 CHANGES=0
 for arg in "$@"; do
