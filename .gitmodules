@@ -13,3 +13,6 @@
 [submodule "repos/vercel-labs-agent-skills"]
 	path = repos/vercel-labs-agent-skills
 	url = git@github.com:vercel-labs/agent-skills.git
+[submodule "repos/cursor-plugins"]
+	path = repos/cursor-plugins
+	url = git@github.com:cursor/plugins.git
