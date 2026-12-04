@@ -14,7 +14,7 @@ The run outlives your context, so it keeps **notes**: read `~/.agents/docs/goal-
 
 The tickets are not a list of steps. They are a **task graph** with blocking relationships, so there is always a **frontier**: the unbuilt tickets whose blockers are all merged.
 
-Talk to subagents through **context pointers**: the spec, tickets, notes, exploration notes, commits. A brief names what to read, and never restates it.
+Talk to subagents through **context pointers**: the spec, tickets, notes, exploration notes, commits. A brief names what to read, and never restates it. Start every subagent with a fresh context window.
 
 ## Steps
 
@@ -45,7 +45,7 @@ On the first invocation:
 
 ### 3. Dispatch
 
-For each frontier ticket not already in flight, run one implementer subagent in the background, in its own worktree on its own branch, sized per `AGENTS.md` › Delegating. Write its In flight line before it starts, and add the handle once you have it.
+For each frontier ticket not already in flight, run a fresh implementer subagent in the background, in its own worktree on its own branch, sized per `AGENTS.md` › Delegating. Write its In flight line before it starts, and add the handle once you have it.
 
 The brief points at the spec, the ticket, the notes and the exploration notes. It carries the ticket's acceptance rows, from the spec's table and the ticket's own; these rows are the one thing a brief copies in. It asks the implementer to:
 
@@ -85,9 +85,9 @@ Your message to the user is short: what changed, and any decision they owe.
 
 Once every ticket is merged:
 
-1. Run the `code-review` skill on the integration branch, and fix every issue it raises in a single implementer that ends with `sol-loop`.
+1. Run the `code-review` skill on the integration branch, and fix every issue it raises in a single fresh implementer that ends with `sol-loop`.
 2. Run the acceptance step the repo's `AGENTS.md` names, if it names one (for example: write or update the replay of each recette scenario the spec touches), on the integration tip, as a Drive task. Its result goes in the PR description; a red result is adjudicated like a ticket.
-3. If a draft PR exists, mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
+3. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
 4. Walk the Lessons, as the notes doc's last section says.
 5. Remove each implementer worktree whose branch is merged and whose status is clean. List the others for the user.
 
