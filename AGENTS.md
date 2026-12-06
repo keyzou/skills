@@ -12,7 +12,7 @@ You choose the *route* of work that changes a repo, from what the repo shows bef
 - *Direct*: one PR that one agent builds in one context window. Write its brief (goal, context, constraints, done when, acceptance rows), build it, then run one *Review* and the repo's proof.
 - *Block*: three independent slices or more, a new data object, a change to who can see or do what, or a flow across several screens. Run the chain by reading `~/.agents/skills/<name>/SKILL.md` for each step in turn: `crux`, `to-spec`, `to-tickets`, `implement-spec`.
 
-Open the reply that starts the work with `Route: direct` or `Route: block` and the fact that decided it, then keep going: that line is the user's veto point. When the work turns out bigger or smaller, switch, with a new `Route:` line.
+*Direct* is the default and goes unannounced. When you choose *block*, or switch route mid-work, say so in the first sentence of your reply, with the fact that decided it, then keep going: that sentence is the user's veto point.
 
 Merge a *direct* PR of under 500 added lines yourself once its review has ended and its proofs are green, and tell the user in one line. A *block*'s PR, and any merge or command that deploys to production, wait for the user.
 
