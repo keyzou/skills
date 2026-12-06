@@ -10,8 +10,8 @@ Why: on 16 reviews of one project (59 findings, 2026-12-06), 13 triggered a fix 
 
 A review gets two rounds, and a third only to check the fix of a `fix-now` defect a user would see. It ends on the first of:
 
-- the reviewer approves;
-- a round leaves no `fix-now` finding;
+- the reviewer approves with no `blocker` or `should`;
+- the judge rules no finding of a round `fix-now`;
 - the rounds are spent and every `fix-now` finding is fixed or overruled.
 
 This replaces `sol-loop`'s Budget and its rules for the next round and for stopping. The end of a review is yours to call from these three lines.

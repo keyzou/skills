@@ -14,7 +14,7 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
 
-Name the seams in your message and go on to step 3 in the same turn. A seam that would be costly to move once tests rest on it is an *ask* (`AGENTS.md` › Questions and decisions).
+Name the seams in your message and, unless one would be costly to move once tests rest on it (an *ask*, `AGENTS.md` › Questions and decisions), go on to step 3 in the same turn.
 
 3. Write the spec using the template below. Done: every rule that recognises or emits a format has its sample in the acceptance table or its line in Open Questions. Then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
 
