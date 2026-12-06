@@ -10,7 +10,7 @@ When the stage is unclear, ask once.
 ## Route
 You choose the *route* of work that changes a repo, from what the repo shows before your first question:
 - *Direct*: one PR that one agent builds in one context window. Write its brief (goal, context, constraints, done when, acceptance rows), build it, then run one *Review* and the repo's proof.
-- *Block*: three independent slices or more, a new data object, a change to who can see or do what, or a flow across several screens. Run the chain by reading each skill's `SKILL.md` in turn: `crux`, `to-spec`, `to-tickets`, `implement-spec`.
+- *Block*: three independent slices or more, a new data object, a change to who can see or do what, or a flow across several screens. Run the chain by reading `~/.agents/skills/<name>/SKILL.md` for each step in turn: `crux`, `to-spec`, `to-tickets`, `implement-spec`.
 
 Open the reply that starts the work with `Route: direct` or `Route: block` and the fact that decided it, then keep going: that line is the user's veto point. When the work turns out bigger or smaller, switch, with a new `Route:` line.
 
