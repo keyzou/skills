@@ -87,9 +87,10 @@ Your message to the user is short: what changed, and any decision they owe.
 Once every ticket is merged:
 
 1. Run the `code-review` skill on the integration branch, with the *Judge* ruling its findings, and fix every `fix-now` one in a single fresh implementer that ends with one review round.
-2. Run the acceptance step the repo's `AGENTS.md` names, if it names one (for example: write or update the replay of each recette scenario the spec touches), on the integration tip, as a Drive task. Its result goes in the PR description; a red result is adjudicated like a ticket.
-3. If a draft PR exists, rewrite its body (keeping the closing references, adding every ticket's follow-up list), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
-4. Walk the Lessons, as the notes doc's last section says.
-5. Remove each implementer worktree whose branch is merged and whose status is clean. List the others for the user.
+2. Fact-check the documents: one implementer reads `~/.agents/skills/still-true/SKILL.md` and runs it on the integration branch. Its commit lands on the branch and its table goes in the PR description. Each `sent back` row becomes a fix that ends with one review round; each `ask` row goes to the user in your message.
+3. Run the acceptance step the repo's `AGENTS.md` names, if it names one (for example: write or update the replay of each recette scenario the spec touches), on the integration tip, as a Drive task. Its result goes in the PR description; a red result is adjudicated like a ticket.
+4. If a draft PR exists, rewrite its body (keeping the closing references, adding every ticket's follow-up list), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
+5. Walk the Lessons, as the notes doc's last section says.
+6. Remove each implementer worktree whose branch is merged and whose status is clean. List the others for the user.
 
 Done when every ticket is resolved, no In flight line remains, and every remaining lesson carries its reason.

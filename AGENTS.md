@@ -57,6 +57,8 @@ Codex takes *Drive* and *Review*; when Codex is out of usage or unavailable, Gro
 
 Council members, when the `council` skill runs: Claude Opus, GPT Sol and Grok, each the provider's latest flagship at high effort. Grok replaces the skill's Gemini default.
 
+A `council` loop stops after 4 rounds, or sooner when two rounds in a row each move the average score by less than 0.5, whatever target score the user set at the start. At the stop, report the score table, the findings still open and the gap to the target. More rounds need a go the user gives after that report. This replaces the skill's "until all delegates are satisfied".
+
 When a cheaper sub-agent's result fails its check or reads shaky, rerun the task once, one tier up, and work from that result.
 
 A goal that outlives one context (delegated builds, overnight runs, anything that must survive compaction) keeps *goal notes* on disk and promotes its lessons into the environment: follow `~/.agents/docs/goal-notes.md`.
