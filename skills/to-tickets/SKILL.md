@@ -41,7 +41,7 @@ Give each ticket its **blocking edges**: the other tickets that must complete be
 
 ### 4. Show the breakdown
 
-The breakdown is a *take* (`AGENTS.md` › Questions and decisions): show it and go on to step 5 in the same turn. The user reopens it by naming a ticket.
+Show the breakdown and go on to step 5 in the same turn. The user reopens it by naming a ticket.
 
 Show it as a numbered list. For each ticket:
 
