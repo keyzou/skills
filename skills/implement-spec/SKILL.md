@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 You have a spec and the tickets that implement it, in the issue tracker the repo's `AGENTS.md` names. If it names none, tell the user to run `/setup-matt-pocock-skills`.
 
-The goal is the whole spec built on one **integration branch**. Every ticket passes `sol-loop` and is resolved the way the issue tracker closes work.
+The goal is the whole spec built on one **integration branch**. Every ticket is reviewed and resolved the way the issue tracker closes work.
 
 You are the **lead**: you plan, brief, adjudicate, merge and keep the notes. Implementer subagents write the code. Keep your context for judgement, and read code only as far as a brief or a merge needs.
 
@@ -53,8 +53,8 @@ The brief points at the spec, the ticket, the notes and the exploration notes. I
 - build the ticket with the `tdd` skill, committing after each row that passes;
 - merge the integration branch tip into its branch and run the full suite;
 - stop with `needs-decision`, before review, when a row is a guess or a choice the spec leaves open would change its shape;
-- run the `sol-loop` skill and answer each finding. The brief names two things in place of `sol-loop`'s own rules: the base is the integration branch SHA it merged, and the reviewer comes from `AGENTS.md` › Delegating, Grok fallback included;
-- stop short of pushing. The final message's first line is `done | blocked | needs-decision`, followed by the branch, the head SHA, the integration SHA it merged, a status per acceptance row, any change the spec or ticket text needs, and the `sol-loop` report.
+- run the `sol-loop` skill. The brief names three things in place of `sol-loop`'s own rules: the base is the integration branch SHA it merged; the reviewer and the round budget come from `AGENTS.md` › Delegating, Grok fallback included; the *Judge* named there rules the findings;
+- stop short of pushing. The final message's first line is `done | blocked | needs-decision`, followed by the branch, the head SHA, the integration SHA it merged, a status per acceptance row, any change the spec or ticket text needs, the follow-up list, and the `sol-loop` report with the judge's verdicts.
 
 ### 4. Adjudicate
 
@@ -63,9 +63,9 @@ On each finished implementer:
 1. Check its report against git: the head SHA exists, and it contains the integration SHA it names. From here on, use the SHA rather than the branch name, which the harness may rename.
 2. Record its decisions, and make the changes it reports to the spec or ticket text in the tracker. A finding class that should change how the next ticket runs is a **lesson** (see the notes doc). A nit is not.
 3. Settle a `needs-decision` first: ask the user, or take it, per `AGENTS.md` › Questions and decisions.
-4. Send the following to a **fix implementer**: the settled decision, a lesson's **second sighting** (its promotion lands on the same branch, before merge), or a disputed finding. The fix implementer runs `git switch -c <branch>-r<N> <head SHA>`, fixes, and runs `sol-loop` on the new diff, except for a doc-only fix, which needs no new round.
-5. Rows checked on a page or in an app go to a Drive task (`AGENTS.md` › Delegating), once `sol-loop` approves. Its brief starts with `git switch --detach <head SHA>` and the repo's worktree setup.
-6. When the ticket is `done`, `sol-loop` has approved, every row passes, and no promotion is pending: go to step 5.
+4. Send the following to a **fix implementer**: the settled decision, a lesson's **second sighting** (its promotion lands on the same branch, before merge), or a disputed finding. The fix implementer runs `git switch -c <branch>-r<N> <head SHA>`, fixes, and spends what is left of the ticket's round budget on the new diff; a doc-only fix needs no round.
+5. Rows checked on a page or in an app go to a Drive task (`AGENTS.md` › Delegating), once the review has ended. Its brief starts with `git switch --detach <head SHA>` and the repo's worktree setup.
+6. When the ticket is `done`, its review has ended with every `fix-now` finding fixed, every row passes, and no promotion is pending: go to step 5.
 
 ### 5. Merge
 
@@ -73,7 +73,8 @@ On each finished implementer:
 2. Run the repo's worktree setup, then the full suite on the merged tip, with no other suite running.
 3. Push the integration branch. After the first merge, if the issue tracker closes work through PRs (check the repo's `AGENTS.md`, or how earlier specs shipped) or the user asked for one, open a draft PR marked as closing the spec and tickets.
 4. Drop the ticket's In flight line. Once a promotion has merged, delete its lesson's copies from every notes file.
-5. If the frontier changed, go back to step 3.
+5. The first merged ticket that makes a screen or a page work is the **first showing**: put its URL or a capture in your turn-end message, for the user to show whoever will use it.
+6. If the frontier changed, go back to step 3.
 
 ### 6. Turn end
 
@@ -85,9 +86,9 @@ Your message to the user is short: what changed, and any decision they owe.
 
 Once every ticket is merged:
 
-1. Run the `code-review` skill on the integration branch, and fix every issue it raises in a single fresh implementer that ends with `sol-loop`.
+1. Run the `code-review` skill on the integration branch, with the *Judge* ruling its findings, and fix every `fix-now` one in a single fresh implementer that ends with one review round.
 2. Run the acceptance step the repo's `AGENTS.md` names, if it names one (for example: write or update the replay of each recette scenario the spec touches), on the integration tip, as a Drive task. Its result goes in the PR description; a red result is adjudicated like a ticket.
-3. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
+3. If a draft PR exists, rewrite its body (keeping the closing references, adding every ticket's follow-up list), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
 4. Walk the Lessons, as the notes doc's last section says.
 5. Remove each implementer worktree whose branch is merged and whose status is clean. List the others for the user.
 
