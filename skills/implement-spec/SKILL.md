@@ -20,13 +20,14 @@ Talk to subagents through **context pointers**: the spec, tickets, notes, explor
 
 ### 1. Bearings
 
-On invocation, on every wake (an implementer finishing, a PR event) and after every compaction:
+On invocation, on every wake (an implementer finishing, a PR event), after every compaction and after every host restart:
 
 1. Read the notes. If none exist, create them, with the Goal taken from the invocation.
-2. Reconcile against live state each In flight line whose wake fired, plus everything a wake doesn't cover: the integration branch, a merge you may have left half done, the PR. A task still running keeps its line until its completion notice.
-3. Send each finished implementer to step 4.
+2. Reconcile against live state each In flight line whose wake fired, plus everything a wake doesn't cover: the integration branch, a merge you may have left half done, the PR. A task still running keeps its line until its completion notice; after a host restart, check it too (item 3).
+3. After a host restart (T3 Code's server restarting mid-run): background shells are gone, while delegates keep running and may have dropped a step. Read `task_status` for each delegate an In flight line names. Leave a working one alone. Steer one that ended or went idle short of its final report back to its brief (`t3_thread_send`, mode auto) and write the handle it returns into its line. Rerun each background shell an In flight line names.
+4. Send each finished implementer to step 4.
 
-Done when every line you reconciled carries a state you observed this turn.
+Done when every line you reconciled carries a state you observed this turn, and every delegate or shell a restart stopped is running again.
 
 ### 2. Plan
 
