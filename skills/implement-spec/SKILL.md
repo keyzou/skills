@@ -14,7 +14,7 @@ The run outlives your context, so it keeps **notes**: read `~/.agents/docs/goal-
 
 The tickets are not a list of steps. They are a **task graph** with blocking relationships, so there is always a **frontier**: the unbuilt tickets whose blockers are all merged.
 
-Talk to subagents through **context pointers**: the spec, tickets, notes, exploration notes, commits. A brief names what to read, and never restates it. Start every subagent with a fresh context window.
+Talk to subagents through **context pointers**: the spec, tickets, notes, exploration notes, commits. A brief names what to read, and never restates it. Delegate all hands-on work, including debugging, to subagents, each started with a fresh context window.
 
 ## Steps
 
