@@ -54,7 +54,7 @@ The brief points at the spec, the ticket, the notes and the exploration notes. I
 - build the ticket with the `tdd` skill, committing after each row that passes;
 - merge the integration branch tip into its branch and run the full suite;
 - stop with `needs-decision`, before review, when a row is a guess or a choice the spec leaves open would change its shape;
-- run *Review* as `AGENTS.md` › Delegating says, Grok fallback included. The brief names one thing in place of `sol-loop`'s own rules: the base is the integration branch SHA it merged;
+- run *Review* as `AGENTS.md` › Delegating says, Gemini fallback included. The brief names one thing in place of `sol-loop`'s own rules: the base is the integration branch SHA it merged;
 - stop short of pushing. The final message's first line is `done | blocked | needs-decision`, followed by the branch, the head SHA, the integration SHA it merged, a status per acceptance row, any change the spec or ticket text needs, the follow-up list, and the review's ledger.
 
 ### 4. Adjudicate
