@@ -57,7 +57,7 @@ Append one JSON line to `~/.local/state/agents/sizing-log.jsonl`. The log is app
 {"date":"YYYY-MM-DD","rules":"2026-11-10","thread":"<id>","title":"…","kind":"dictated-fix","task":"Routine","ran":{"model":"…","effort":"…"},"next":{"model":"…","effort":"…"},"fit":"over|right|under|unknown","verdict":"resolved|deescalate|rewrite|escalate","rounds":0,"worst_finding":"none|nit|should|blocker","experiment":false,"judge":{"model":"…","effort":"…"},"why":"one line of evidence"}
 ```
 
-- `rules`: the rules version of this file, `2026-11-10.2`. Whoever edits this skill bumps it.
+- `rules`: the rules version of this file, `2026-12-18`. Whoever edits this skill bumps it.
 - `panel`: only when step 6 ran, its votes.
 - `kind`: one of `build-from-spec`, `dictated-fix`, `merge`, `diagnosis`, `config-ops`, `design`, `research`, `other`.
 - `rounds`: fix rounds that later threads of the same work needed before the reviewer approved; `0` when none, `null` when the work had no review. `worst_finding`: the most severe review finding against this thread's own work.
@@ -70,7 +70,7 @@ Run it when the user or `sizing-retro` asks, on every `[exp]` thread, or when yo
 
 Write an **evidence pack** to your scratchpad: the brief, what ran (model, effort, minutes), the later rounds and review findings with their severity, the checks you ran with their decisive output, and your step-3 signals. Leave out your own fit and recommendation.
 
-Ask three **panelists**, independently and in parallel, each given only the pack and the step-5 rules: Claude Opus, GPT Sol and Grok, each the provider's latest flagship at high effort (in T3, one `delegate_task` per provider). Each returns `fit`, `next` and one line of evidence. Record them in the log line as `"panel":[{"judge":"…","fit":"…","next":{…},"why":"…"}]`, adding `"reviewer":true` to the vote of a panelist whose model reviewed this work. Your own `fit` stays yours.
+Ask three **panelists**, independently and in parallel, each given only the pack and the step-5 rules: the council members of `~/.agents/AGENTS.md` › Delegating (in T3, one `delegate_task` per provider). Each returns `fit`, `next` and one line of evidence. Record them in the log line as `"panel":[{"judge":"…","fit":"…","next":{…},"why":"…"}]`, adding `"reviewer":true` to the vote of a panelist whose model reviewed this work. Your own `fit` stays yours.
 
 ## Output
 

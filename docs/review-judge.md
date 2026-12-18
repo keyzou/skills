@@ -2,7 +2,7 @@
 
 Read this before a review's first round. A review runs `sol-loop` with three things replaced: the reviewer's brief carries **the bar**, a **judge** rules the findings, and the **budget** sets the rounds and the end. The reviewer and the judge come from `AGENTS.md` › Delegating.
 
-The judge is a model of a third family that rules each finding against the diff, so that only a finding that bites in real use costs a fix.
+The judge is a model other than the builder's and the reviewer's, of a third family whenever one is available, that rules each finding against the diff, so that only a finding that bites in real use costs a fix.
 
 Why: on 16 reviews of one project (59 findings, 2026-12-06), 13 triggered a fix round when the builder ruled the findings itself, 9 with the judge; rounds 3 and later found one defect in original code in 75 reports.
 
