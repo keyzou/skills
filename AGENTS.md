@@ -43,18 +43,26 @@ The user has many ideas and wants them stress-tested, not cheered on.
 - Write everything else in English, whatever language the conversation is in: code, identifiers and names, code comments, commit messages, branch names, PR and issue text, skills, prompts and agent-facing docs. Two exceptions follow their audience: content a repo stores for its clients keeps the language that repo sets, and client-facing documents use their readers' language.
 
 ## Delegating
-Size every sub-agent to its task and set both its model and its effort; an unset field inherits this thread's, usually the most expensive tier.
-- *Lookup* (search, file sweeps, summaries): Haiku, low.
-- *Routine* (mechanical edits applying a known pattern, a fix the brief dictates, a merge without judgment calls, tests for existing code, a bug whose cause is known): Sonnet, medium.
-- *Hard* (design, a bug whose cause is unknown, cross-cutting refactors): Opus, high.
-- *Build* (implementing a ticket from its spec, whatever its size): Opus, high. One build in four runs at Opus medium with `[exp]` in its title, until a retro settles the effort.
-- An implementation brief carries the spec's acceptance table (sample input → expected result → test name) and asks for a status per row. A row the agent marks as a guess, or a `needs-decision` status, is settled before review.
-- *Drive* (operating a browser or desktop app: end-to-end flow tests, exploratory QA, form filling): Codex `gpt-6.3-astra` at `reasoningEffort: medium`, unfilmed recette passes included; `gpt-6-luna` at `medium` for a short, mechanical pass/fail check. A Drive brief names the browser tool, or the skill that names it (Salesforce: `salesforce-qa`), and gives a run at most 8 scenarios. A filmed recette lane goes to Gemini `gemini-4-neon` at `thought_level: high` in place of Codex, with `[exp]` in its title, until a filmed pass is benched on Astra.
-- *Review* (every code-review step): read `~/.agents/docs/review-judge.md`, then run the `sol-loop` skill with Codex `gpt-6.2-sol` at `reasoningEffort: high`; `gpt-6.2-astra` at `high` when the diff touches auth, data migrations or concurrency. On the Gemini fallback, run the same loop.
-- *Judge* (a review's findings, before any fix): Gemini `gemini-4-neon` at `thought_level: high`; on the Gemini fallback, `gemini-4-carbon` at `thought_level: high`, so no model judges its own findings. It works from the brief and the verdicts of `~/.agents/docs/review-judge.md`.
-- A diff made only of documents an agent reads (skills, `AGENTS.md`, prompts) takes its *Review* from Gemini `gemini-4-neon` at `thought_level: high` in place of Codex, with `~/.agents/skills/writing-for-agents/SKILL.md` named in the reviewer's brief. You rule its findings yourself, by the bar and the budget of `review-judge.md`. When Gemini is unavailable or wrote the change, Codex reviews it. A diff that also changes code keeps the usual *Review*.
+Set each delegate's model and effort explicitly. Opus means Claude `claude-opus-5-6` (`effort`), Astra means Codex `gpt-6.3-astra` (`reasoningEffort`), Neon means Gemini `gemini-4-neon` (`thought_level`). Default to high for these three.
 
-Codex takes *Drive* and *Review*; when Codex is out of usage or unavailable, Gemini `gemini-4-neon` at `thought_level: high` takes them (the *Gemini fallback*), and the result says Gemini ran it. Gemini takes *Judge*. Claude takes the rest. A family reviews and judges only what another family built: every reviewing sub-agent a skill starts on Claude-built code is sized as *Review*.
+Choose by the main task. Specialist assignments take precedence over general builds. Put `[exp]` in the delegate title for every experiment.
+- *Lookup* (single facts, file sweeps, simple summaries) goes to Haiku low. *Research* (comparing sources, synthesizing documents, analyzing recordings) and independent second opinions go to Neon.
+- *Routine* (mechanical edits, known fixes, tests for existing code, straightforward merges) goes to Sonnet medium.
+- *Design* (architecture, specs, UI polish, cross-cutting refactors) goes to Opus.
+- *Debugging* an unknown cause goes to Astra when a reproducer can test hypotheses, otherwise Opus.
+- *Engineering* with a measurable target (simulations, algorithms, performance tuning) goes to Astra. Use Astra xhigh for a new prototype and Astra max for porting code between languages.
+- *Automation* across business apps via APIs or connectors goes to Neon xhigh. Verify the resulting records.
+- *Build* (implementing a spec ticket or an existing-repo feature) goes to Opus. Keep the one-in-four Opus medium `[exp]` trial for Opus tickets until a retro settles the effort.
+- *Trial* through 2027-01-09 inclusive. Give Neon self-contained builds with explicit acceptance checks and no open design decisions. Mark them `[exp]` and report user interventions, first-pass verification and elapsed time for comparison with Opus. After the trial use the usual Build rule pending a retro.
+
+An implementation brief carries the spec's acceptance table (sample input → expected result → test name) and asks for a status per row. Settle guesses and `needs-decision` rows before review.
+
+*Drive* (operating a browser or desktop app) goes to Astra medium for unfilmed QA, exploration and form filling, or Codex `gpt-6-luna` medium for short mechanical pass/fail checks. Use Neon for filmed QA, including filmed recette lanes, with `[exp]` until a filmed pass is benched on Astra. If Codex is unavailable, use Neon and report the fallback. Name the browser tool or the skill that names it (Salesforce uses `salesforce-qa`) and give each run at most 8 scenarios.
+
+*Review* (including reviewers started by skills) reads `~/.agents/docs/review-judge.md` and runs `sol-loop`. Choose the first available reviewer outside the builder's family.
+- For code, including mixed diffs, try Codex, then Neon, then Opus. Report any fallback. Use Codex `gpt-6.2-sol` high, or `gpt-6.2-astra` high for auth, data migrations or concurrency.
+- *Judge* a code review's findings before fixing them. Use the third family (Neon, Opus or Codex `gpt-6.2-sol` high). If unavailable, use Gemini `gemini-4-carbon` high for Claude builds reviewed by Neon, otherwise follow the judge fallback in `review-judge.md`.
+- For agent documents alone (skills, `AGENTS.md`, prompts), name `~/.agents/skills/writing-for-agents/SKILL.md` in the brief. Try Neon, then Codex as above, then Opus. Rule these findings yourself by the same bar and budget.
 
 Council members, when the `council` skill runs: Claude Opus, GPT Sol and Gemini Neon, each at high effort.
 
