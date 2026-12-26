@@ -45,10 +45,11 @@ The user has many ideas and wants them stress-tested, not cheered on.
 ## Delegating
 Set each delegate's model and effort explicitly. Opus means Claude `claude-opus-5-6` (`effort`), Astra means Codex `gpt-6.3-astra` (`reasoningEffort`), Neon means Gemini `gemini-4-neon` (`thought_level`). Default to high for these three.
 
-Choose by the main task. Specialist assignments take precedence over general builds.
+Choose by the main task. Specialist assignments take precedence over general builds. Put `[exp]` in the delegate title for every experiment.
 - *Lookup* (single facts, file sweeps, simple summaries) goes to Haiku low. *Research* (comparing sources, synthesizing documents, analyzing recordings) and independent second opinions go to Neon.
 - *Routine* (mechanical edits, known fixes, tests for existing code, straightforward merges) goes to Sonnet medium.
-- *Design* (architecture, specs, UI polish, cross-cutting refactors) goes to Opus. For an unknown cause, use Astra when a reproducer can test hypotheses, otherwise Opus.
+- *Design* (architecture, specs, UI polish, cross-cutting refactors) goes to Opus.
+- *Debugging* an unknown cause goes to Astra when a reproducer can test hypotheses, otherwise Opus.
 - *Engineering* with a measurable target (simulations, algorithms, performance tuning) goes to Astra. Use Astra xhigh for a new prototype and Astra max for porting code between languages.
 - *Automation* across business apps via APIs or connectors goes to Neon xhigh. Verify the resulting records.
 - *Build* (implementing a spec ticket or an existing-repo feature) goes to Opus. Keep the one-in-four Opus medium `[exp]` trial for Opus tickets until a retro settles the effort.
