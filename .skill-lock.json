@@ -36,10 +36,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
-      "skillFolderHash": "6e2e1a485c9806f700102f7da1a5b0fa8a851dda",
+      "skillFolderHash": "90d03a77a5adb39531a69455cbf1f9bf7ef4fcd1",
       "pluginName": "mattpocock-skills",
       "installedAt": "2026-10-16T08:18:31.008Z",
-      "updatedAt": "2026-12-04T15:35:22.000Z"
+      "updatedAt": "2026-12-26T12:15:29.999Z"
     },
     "grill-me": {
       "source": "mattpocock/skills",
@@ -176,19 +176,19 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "skillPath": "skills/engineering/wizard/SKILL.md",
-      "skillFolderHash": "937925e7d23471881ab9cdd0c04cc61af9c36a4d",
+      "skillFolderHash": "911dd23e736b0e9446790281d29c69e4413c7113",
       "pluginName": "mattpocock-skills",
       "installedAt": "2026-10-16T08:18:31.044Z",
-      "updatedAt": "2026-12-04T15:35:22.000Z"
+      "updatedAt": "2026-12-26T12:15:29.999Z"
     },
     "find-skills": {
       "source": "vercel-labs/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/skills.git",
       "skillPath": "skills/find-skills/SKILL.md",
-      "skillFolderHash": "58cfe75d8ea41708ad2d4b8e8985e1c6358b3c68",
+      "skillFolderHash": "6cb366873ddff7901347c9518a34e9c0a828eaa0",
       "installedAt": "2026-10-16T08:18:33.481Z",
-      "updatedAt": "2026-12-17T18:59:02.000Z"
+      "updatedAt": "2026-12-26T12:15:29.999Z"
     },
     "perfect-docs": {
       "source": "mattpocock/skills",
