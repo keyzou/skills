@@ -45,7 +45,12 @@ The user has many ideas and wants them stress-tested, not cheered on.
 ## Delegating
 Set each delegate's model and effort explicitly. Opus means Claude `claude-opus-5-6` (`effort`), Astra means Codex `gpt-6.3-astra` (`reasoningEffort`), Neon means Gemini `gemini-4-neon` (`thought_level`). Default to high for these three.
 
-Choose by the main task. Specialist assignments take precedence over general builds. Put `[exp]` in the delegate title for every experiment.
+**Who leads.** For a single bounded task, skip the extra lead and apply the task assignments below. For work that needs coordination, the main thread chooses a lead at the start and reassesses at each phase, including on overnight `/goal` runs.
+- Opus leads while the hard part is deciding what to build, resolving trade-offs or shaping the user experience. Keep Opus in charge if measurement answers only a subquestion.
+- Once the design is settled and the remaining engineering goal is to meet a benchmark, reproduce reference behavior or pass a defined set of checks, give Astra the whole phase through verification. Start with Astra if the goal is already that clear. Return to Opus if product decisions reopen.
+- Lead directly when the current model fits. Otherwise proactively delegate the approved phase to one lead. Give it the scope, constraints, current state and required proof, and explicitly assign it to coordinate any specialists. The main thread handles user decisions and changes of lead.
+
+**Who does each task.** Specialist assignments take precedence over general builds. Put `[exp]` in the delegate title for every experiment.
 - *Lookup* (single facts, file sweeps, simple summaries) goes to Haiku low. *Research* (comparing sources, synthesizing documents, analyzing recordings) and independent second opinions go to Neon.
 - *Routine* (mechanical edits, known fixes, tests for existing code, straightforward merges) goes to Sonnet medium.
 - *Design* (architecture, specs, UI polish, cross-cutting refactors) goes to Opus.
