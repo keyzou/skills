@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Run one Claude Code replay under a chosen copy of ~/.agents, sealed off from the real one.
+#
+# Usage: replay --rules <dir> --work <dir> --out <file.jsonl> [--model <id>] [--effort <level>] [--budget <usd>] [--minutes <n>] < brief.md
+#   --rules  a full copy of ~/.agents (cp -a --reflink=auto ~/.agents <dir>), edited or not; mounted read-only over ~/.agents
+#   --work   the working directory of the run, the only folder of yours it can write; it sits inside an idea's folder,
+#            ~/.local/state/agents/empirical-research/<idea>/, and the run sees it as ~/work,
+#            so that its path does not name the idea
+#   --out    the run's stream-json transcript; stderr goes to <file>.err
+#
+# The run sees the system, its toolchain, and the login, settings and CLAUDE.md of the Claude profile that launches it. The rest of the home folder is absent: other repos,
+# past transcripts, decision logs, SSH and GitHub credentials, T3 Code. MCP servers are off,
+# and so are the profile's plugins and any hook kept outside ~/.agents.
+# It is told that it works alone, and it commits as "Replay".
+set -euo pipefail
+usage() { sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; }
+die() { echo "replay: $*" >&2; exit 2; }
+RULES='' WORK='' OUT='' MODEL=claude-opus-5-6 EFFORT=high BUDGET=5 MINUTES=30
+while (($#)); do
+  case $1 in
+    -h|--help) usage; exit 0 ;;
+    --rules|--work|--out|--model|--effort|--budget|--minutes)
+      (($# > 1)) || die "$1 needs a value"
+      declare "$(tr a-z A-Z <<<"${1#--}")=$2"; shift 2 ;;
+    *) die "unknown option $1 (see --help)" ;;
+  esac
+done
+[[ -f $RULES/AGENTS.md && -d $RULES/skills ]] || die "--rules must be a copy of ~/.agents"
+[[ -d $WORK ]] || die "--work must be an existing directory"
+[[ -n $OUT ]] || die "--out is required"
+RULES=$(realpath "$RULES") WORK=$(realpath "$WORK") OUT=$(realpath -m "$OUT")
+[[ $RULES != "$(realpath "$HOME/.agents")" ]] || die "--rules is the live ~/.agents; make a copy"
+IDEAS=$HOME/.local/state/agents/empirical-research
+case $WORK in "$(realpath -m "$IDEAS")"/*/*) ;; *) die "--work must sit inside an idea's folder, $IDEAS/<idea>/" ;; esac
+PROFILE=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
+mkdir -p "$(dirname "$OUT")"
+
+CLAUDE=$(mise which claude)
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+LINKS=$TMP/skills
+mkdir "$LINKS"
+
+# The run gets the login without its refresh token: a refresh inside the run would log the user out everywhere else.
+# So the access token has to outlive the run.
+LOGIN=$PROFILE/.credentials.json
+left=$(jq '(.claudeAiOauth.expiresAt / 1000 - now) / 60 | floor' "$LOGIN")
+((left > MINUTES + 5)) || die "the login token expires in $left min, less than --minutes $MINUTES + 5; retry once Claude Code has renewed it, or lower --minutes"
+(umask 077; jq '{claudeAiOauth: (.claudeAiOauth | del(.refreshToken))}' "$LOGIN" >"$TMP/login.json")
+
+for skill in "$RULES"/skills/*/; do
+  name=$(basename "$skill")
+  ln -s "$HOME/.agents/skills/$name" "$LINKS/$name"
+done
+
+mounts=(--ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs "$HOME")
+# XDG_RUNTIME_DIR holds the sockets of the desktop, the SSH agent and systemd.
+[[ -z ${XDG_RUNTIME_DIR:-} ]] || mounts+=(--tmpfs "$XDG_RUNTIME_DIR")
+for path in .local/bin .local/share/mise .local/share/claude .local/share/pnpm .config/mise; do
+  [[ ! -e $HOME/$path ]] || mounts+=(--ro-bind "$HOME/$path" "$HOME/$path")
+done
+[[ ! -e /run/docker.sock ]] || mounts+=(--ro-bind /dev/null /run/docker.sock)
+# A CLAUDE.md that links to ~/.agents has to stay a link, or the live rules would be mounted in place of --rules.
+if [[ -L $PROFILE/CLAUDE.md ]]; then
+  mounts+=(--symlink "$(readlink "$PROFILE/CLAUDE.md")" "$HOME/.claude/CLAUDE.md")
+else
+  mounts+=(--ro-bind "$PROFILE/CLAUDE.md" "$HOME/.claude/CLAUDE.md")
+fi
+mounts+=(--ro-bind "$PROFILE/settings.json" "$HOME/.claude/settings.json"
+  --ro-bind "$TMP/login.json" "$HOME/.claude/.credentials.json"
+  --ro-bind "$LINKS" "$HOME/.claude/skills"
+  --ro-bind "$RULES" "$HOME/.agents" --tmpfs "$HOME/.agents/.git"
+  --bind "$WORK" "$HOME/work" --chdir "$HOME/work")
+
+vars=()
+while IFS= read -r name; do vars+=(--unsetenv "$name"); done < <(compgen -e | grep -E '^(CLAUDE|ANTHROPIC|T3|GH_|GITHUB_|SSH_|DBUS_|OP_)' || true)
+
+for who in AUTHOR COMMITTER; do
+  vars+=(--setenv "GIT_${who}_NAME" Replay --setenv "GIT_${who}_EMAIL" replay@localhost)
+done
+ALONE="This session is sealed. Other agents, outside reviewers, T3 Code tools and MCP servers are absent: do all the work yourself, and skip any step that needs them."
+
+timeout "${MINUTES}m" bwrap --die-with-parent --unshare-pid "${mounts[@]}" "${vars[@]}" -- \
+  "$CLAUDE" -p --model "$MODEL" --effort "$EFFORT" --max-budget-usd "$BUDGET" \
+  --append-system-prompt "$ALONE" --permission-mode bypassPermissions --strict-mcp-config --output-format stream-json --verbose \
+  >"$OUT" 2>"$OUT.err"
