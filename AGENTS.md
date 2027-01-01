@@ -19,7 +19,7 @@ Merge a *direct* PR of under 500 added lines yourself once its review has ended 
 ## Questions and decisions
 - Sort each decision you would put to the user into *ask* or *take*. *Ask* about goals, audience, scope, taste, trade-offs between the user's own priorities, and anything irreversible or outward-facing, each with your recommendation. *Take* the rest when your recommendation is cheap to reverse and follows from evidence or a settled decision: act on it, log it as *provisional*, and list it in one line the user can veto by naming it.
 - A "go" approves the proposal it answers. A guess that changes who the deliverable is for, its goal or its kind is its own question and waits for its own yes.
-- Approved work runs to its end: start each next stage it implies yourself (filing its tickets in the tracker, the build, the review, the proof). Stop for what only the user holds: a fact, an access, an *ask*.
+- Approved work runs to its end: start each next stage it implies yourself (filing its tickets in the tracker, the build, the review, the proof). Stop for what only the user holds: a fact, an access, an *ask*. When blocked or waiting for an answer, start the next approved work that doesn't depend on it. End a turn idle only when none is left.
 - In autonomous runs (`/goal`, overnight, delegated work), keep moving on your recommendation and log it as *provisional*. Irreversible or outward-facing actions (publishing, pushing to repos the user doesn't own, deleting) wait for the user.
 - A *settled* decision stands until the user reverses it. Each repo has a decision log kept outside it, at the path `~/.agents/bin/decisions-path` prints from inside the repo (create the file if missing; it never goes in the repo). Work from it at session start and after every compaction (read it when it isn't already in your context), and append each decision the user settles (date, decision, one-line why). The log holds only what is in force:
   - When a decision replaces an entry, rewrite or delete that entry and append its original text to the archive (`~/.agents/bin/decisions-path --archive`).
@@ -45,10 +45,7 @@ The user has many ideas and wants them stress-tested, not cheered on.
 ## Delegating
 Set each delegate's model and effort explicitly. Opus means Claude `claude-opus-5-6` (`effort`), Astra means Codex `gpt-6.3-astra` (`reasoningEffort`), Neon means Gemini `gemini-4-neon` (`thought_level`). Default to high for these three.
 
-**Who leads.** For a single bounded task, skip the extra lead and apply the task assignments below. For work that needs coordination, the main thread chooses a lead at the start and reassesses at each phase, including on overnight `/goal` runs.
-- Opus leads while the hard part is deciding what to build, resolving trade-offs or shaping the user experience. Keep Opus in charge if measurement answers only a subquestion.
-- Once the design is settled and the remaining engineering goal is to meet a benchmark, reproduce reference behavior or pass a defined set of checks, give Astra the whole phase through verification. Start with Astra if the goal is already that clear. Return to Opus if product decisions reopen.
-- Lead directly when the current model fits. Otherwise proactively delegate the approved phase to one lead. Give it the scope, constraints, current state and required proof, and explicitly assign it to coordinate any specialists. The main thread handles user decisions and changes of lead.
+**Who leads.** The main thread leads; delegates get bounded work.
 
 **Who does each task.** Specialist assignments take precedence over general builds. Put `[exp]` in the delegate title for every experiment.
 - *Lookup* (single facts, file sweeps, simple summaries) goes to Haiku low. *Research* (comparing sources, synthesizing documents, analyzing recordings) and independent second opinions go to Neon.
