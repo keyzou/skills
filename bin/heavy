@@ -22,7 +22,7 @@ STATE = os.path.join(os.environ.get('XDG_RUNTIME_DIR') or f'/run/user/{os.getuid
 # Runs inside the scope, so it can still read the scope's counters after COMMAND ends.
 INSIDE = '''out=$1; shift; env -- "$@"; code=$?
 dir=/sys/fs/cgroup$(cut -d: -f3- /proc/self/cgroup)
-{ cat "$dir/memory.peak"; awk '/^oom_kill /{print $2}' "$dir/memory.events"; } > "$out" 2>/dev/null
+{ cat "$dir/memory.peak"; awk '/^oom(_kill)? /{print $2}' "$dir/memory.events"; } > "$out" 2>/dev/null
 exit $code'''
 
 
@@ -155,12 +155,15 @@ def main():
             stop()  # the signal came while proc was starting
         code = proc.wait()
         counters = out.read().split()
-    if len(counters) == 2:
-        peak, kills = int(counters[0]), int(counters[1])
+    if len(counters) == 3:
+        peak, at_limit, kills = map(int, counters)
         print(f'heavy: peak {peak / GB:.1f} of {a.mem:g} GB, with file cache, without Chromium', file=sys.stderr)
-        if kills:
+        if kills and at_limit:
             print(f'heavy: the kernel killed {kills} process(es) at the {a.mem:g} GB limit: '
                   'rerun with a larger --mem before reading the failures', file=sys.stderr)
+        elif kills:
+            print(f'heavy: the whole machine ran out of memory and the kernel killed {kills} process(es) here: '
+                  'something outside heavy took it, rerun once it is done', file=sys.stderr)
     if stopped:
         return 128 + stopped[0]
     return 128 - code if code < 0 else code
