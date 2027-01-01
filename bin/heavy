@@ -1,0 +1,150 @@
+#!/usr/bin/env -S python3 -I
+"""Run a memory-hungry command (full test suite, release build, benchmark) once this machine has room for it.
+
+    heavy [--mem GB] -- COMMAND...   wait for room, then run COMMAND here, with its output and exit code
+    heavy --list                     show what runs under heavy now
+
+--mem (default 6) is what COMMAND needs at its peak. heavy starts it when that much is free beyond what
+the running jobs were promised and have yet to use, plus 2 GB, and when fewer than HEAVY_MAX (default 3)
+jobs run. Any job that fits may start, in no set order. Inside heavy, a nested heavy runs its command at once.
+
+COMMAND cannot pass --mem: the kernel kills its largest process there, and heavy says so at the end, since
+that looks like an ordinary failure. Chromium moves itself out of the limit: count its memory in --mem all the same.
+A waiting command can outlast a foreground tool call, so run heavy in the background.
+"""
+import argparse, fcntl, json, os, shlex, signal, subprocess, sys, tempfile, time
+
+GB = 1 << 30
+SPARE = 2 * GB
+MAX_JOBS = int(os.environ.get('HEAVY_MAX', 3))
+STATE = os.path.join(os.environ.get('XDG_RUNTIME_DIR') or f'/run/user/{os.getuid()}', 'heavy')
+
+# Runs inside the scope, so it can still read the scope's counters after COMMAND ends.
+INSIDE = '''out=$1; shift; "$@"; code=$?
+dir=/sys/fs/cgroup$(cut -d: -f3- /proc/self/cgroup)
+{ cat "$dir/memory.peak"; awk '/^oom_kill /{print $2}' "$dir/memory.events"; } > "$out" 2>/dev/null
+exit $code'''
+
+
+def available():
+    with open('/proc/meminfo') as f:
+        return next(int(line.split()[1]) * 1024 for line in f if line.startswith('MemAvailable'))
+
+
+def used(unit):
+    """Memory the job's scope holds now, 0 when the scope is not there yet."""
+    path = subprocess.run(['systemctl', '--user', 'show', '-p', 'ControlGroup', '--value', unit],
+                          capture_output=True, text=True).stdout.strip()
+    try:
+        with open(f'/sys/fs/cgroup{path}/memory.current') as f:
+            return int(f.read()) if path else 0
+    except OSError:
+        return 0
+
+
+def jobs():
+    """Running jobs. Each holds a lock on its own file; a file nobody locks is left from a dead job."""
+    found = []
+    for name in sorted(os.listdir(STATE)):
+        if not name.endswith('.job'):
+            continue
+        path = os.path.join(STATE, name)
+        try:
+            with open(path) as f:
+                try:
+                    fcntl.flock(f, fcntl.LOCK_SH | fcntl.LOCK_NB)
+                    os.unlink(path)
+                except BlockingIOError:
+                    found.append(json.load(f))
+        except FileNotFoundError:
+            pass
+    return found
+
+
+def obstacle(need):
+    """Why a job of this size cannot start now, or None."""
+    running = jobs()
+    if len(running) >= MAX_JOBS:
+        return f'{len(running)} jobs already run'
+    room = available() - sum(max(0, j['mem'] - used(j['unit'])) for j in running) - SPARE
+    if room < need:
+        return f'{max(0, room) / GB:.1f} GB free for a new job, {need / GB:.1f} needed'
+    return None
+
+
+def admit(need, cmd):
+    """Wait for room, then record the job. Returns its unit and its locked file."""
+    unit, told = f'heavy-{os.getpid()}.scope', 0
+    with open(os.path.join(STATE, 'admission'), 'w') as gate:
+        while True:
+            fcntl.flock(gate, fcntl.LOCK_EX)
+            why = obstacle(need)
+            if not why:
+                job = open(os.path.join(STATE, f'{os.getpid()}.job'), 'w')
+                fcntl.flock(job, fcntl.LOCK_EX)
+                json.dump({'unit': unit, 'mem': need, 'cmd': shlex.join(cmd), 'cwd': os.getcwd(), 'since': time.time()}, job)
+                job.flush()
+                return unit, job
+            fcntl.flock(gate, fcntl.LOCK_UN)
+            if time.time() - told > 300:
+                print(f'heavy: waiting, {why}', file=sys.stderr, flush=True)
+                told = time.time()
+            time.sleep(3)
+
+
+def main():
+    argv = sys.argv[1:]
+    cut = argv.index('--') if '--' in argv else len(argv)
+    cmd = argv[cut + 1:]
+    ap = argparse.ArgumentParser(prog='heavy', description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--mem', type=float, default=6)
+    ap.add_argument('--list', action='store_true')
+    a = ap.parse_args(argv[:cut])
+    os.makedirs(STATE, exist_ok=True)
+    if a.list:
+        with open(os.path.join(STATE, 'admission'), 'w') as gate:
+            fcntl.flock(gate, fcntl.LOCK_EX)
+            running = jobs()
+        for j in running:
+            print(f"{used(j['unit']) / GB:.1f} of {j['mem'] / GB:.1f} GB, {(time.time() - j['since']) / 60:.0f} min, {j['cwd']}: {j['cmd']}")
+        return 0
+    if not cmd:
+        ap.error('give a COMMAND after --')
+    if os.environ.get('HEAVY_JOB'):
+        os.execvp(cmd[0], cmd)
+    need = int(a.mem * GB)
+    total = os.sysconf('SC_PHYS_PAGES') * os.sysconf('SC_PAGE_SIZE')
+    if need <= 0 or need + SPARE > total:
+        ap.error(f'--mem must be above 0 and at most {(total - SPARE) / GB:.0f} on this machine')
+
+    unit, job = admit(need, cmd)
+    stopped = []
+
+    def stop(signum, _):
+        stopped.append(signum)
+        subprocess.run(['systemctl', '--user', 'stop', unit], capture_output=True)
+
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
+    with tempfile.NamedTemporaryFile('r', dir=STATE, suffix='.out') as out:
+        code = subprocess.run(
+            ['systemd-run', '--user', '--scope', '--quiet', '--collect', f'--unit={unit}',
+             # Without OOMPolicy=continue, systemd stops the whole job when the kernel kills one process.
+             '-p', f'MemoryMax={need}', '-p', 'MemorySwapMax=0', '-p', 'OOMPolicy=continue',
+             '--', 'sh', '-c', INSIDE, 'heavy', out.name, *cmd],
+            env={**os.environ, 'HEAVY_JOB': unit},
+            pass_fds=[job.fileno()]).returncode  # the job keeps the lock, and its place, if heavy is killed
+        counters = out.read().split()
+    os.unlink(job.name)
+    if len(counters) == 2:
+        peak, kills = int(counters[0]), int(counters[1])
+        print(f'heavy: peak {peak / GB:.1f} of {a.mem:g} GB, Chromium not counted', file=sys.stderr)
+        if kills:
+            print(f'heavy: the kernel killed {kills} process(es) at the {a.mem:g} GB limit: '
+                  'rerun with a larger --mem before reading the failures', file=sys.stderr)
+    if stopped:
+        return 128 + stopped[0]
+    return 128 - code if code < 0 else code
+
+
+sys.exit(main())
