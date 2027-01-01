@@ -51,7 +51,7 @@ An answer that carries a remark opens a round; an answer without one is the **ag
 
 Change the draft, run the fast proof, play the changed actions once, and show again with only what changed.
 
-The agreement settles the *asks* the showings listed, and it is the user's go for the merge of step 5, whatever the size of the PR.
+The agreement settles the *asks* the showings listed, and it is the user's go for the merge of step 5, whatever the size of the change.
 
 ## 5. Finish and merge
 
@@ -60,16 +60,16 @@ From the agreement to the merge, stop only for an *ask* or for a showing: when f
 1. Settle every Left out item: build it when the feature cannot be used without it, and file the others as follow-up tickets, each with its reason.
 2. Give every action of the try list, every Agreed row and every item you built its fast proof, and write the test's name beside it. One that only a screen shows is marked `screen` instead: play it once when no pass has played it, and that pass stands for it until step 6.
 3. Run *Review* (`AGENTS.md` › Delegating).
-4. Open the PR. Its body carries the Agreed table, what you built after the agreement, the follow-up list, and one line saying the heavy proof runs after the merge.
-5. Merge once the review has ended and the fast proof is green. A merge that deploys to production waits for its own go (`AGENTS.md` › Route). Then free the place the draft was served on.
+4. Write the change up where `AGENTS.md` › Route lands a *direct* change: the commit message, or the PR body in a project that lands through PRs. It carries the Agreed table, what you built after the agreement, the follow-up list, and one line saying the heavy proof runs after the merge.
+5. Land it that way once the review has ended and the fast proof is green: this is the **merge** in the rest of this skill. One that deploys to production waits for its own go (`AGENTS.md` › Route). Then free the place the draft was served on.
 
-Done when the PR is merged and the notes name every Left out item as built or as a ticket.
+Done when the change is on the default branch and the notes name every Left out item as built or as a ticket.
 
 ## 6. Heavy proof
 
-On the merge commit, start in the background every heavy proof that applies to the change: the repo's wide suites, the acceptance step its docs name, and one short screen test, written now, for each screen a `screen` mark touches. Each is a task sized per `AGENTS.md` › Delegating, in its own worktree, with its In flight line and its wake in the notes. A task that writes or repairs a test lands it as a *direct* PR whose proof is the fast proof and that test.
+On the merge commit, start in the background every heavy proof that applies to the change: the repo's wide suites, the acceptance step its docs name, and one short screen test, written now, for each screen a `screen` mark touches. Each is a task sized per `AGENTS.md` › Delegating, in its own worktree, with its In flight line and its wake in the notes. A task that writes or repairs a test lands it as a *direct* change whose proof is the fast proof and that test.
 
-Tell the user in one line that the PR is merged and the heavy proof is running, then end the turn: each completion wakes you.
+Tell the user in one line that the feature is merged and the heavy proof is running, then end the turn: each completion wakes you.
 
 Triage each red result, and write it in Times:
 
@@ -82,10 +82,10 @@ Done when every heavy proof has run, every fix agent has finished, and every red
 
 ## 7. Report
 
-One message: the merged PR, each follow-up ticket with its state, each PR waiting for the user's go, and what they have left to decide.
+One message: the merged commit or PR, each follow-up ticket with its state, each PR waiting for the user's go, and what they have left to decide.
 
 Then append one JSON line to `~/.local/state/agents/first-draft/runs.jsonl`, so the experiment can be compared with the usual route:
 
-- `repo`, `feature`, `branch`, `pr`;
+- `repo`, `feature`, `branch`, `pr` (the merged commit's SHA when there was no PR);
 - from Times: `invoked`, `first_showing`, `agreed`, `merged`, `heavy_proof_done`;
 - counted from the notes: `showings`, `agreed_rows`, `left_out_built`, `follow_ups` (every ticket filed in steps 4 to 6), `heavy_reds`, `heavy_defects` (the reds that were defects of the feature).

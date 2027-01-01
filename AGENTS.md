@@ -9,12 +9,16 @@ When the stage is unclear, ask once.
 
 ## Route
 You choose the *route* of work that changes a repo, from what the repo shows before your first question:
-- *Direct*: one PR that one agent builds in one context window. Build it yourself, or brief one implementer (goal, context, constraints, done when, acceptance rows), then run *Review* and the repo's proof. Text that neither code nor an agent runs on (comments, documents for people) skips *Review*.
+- *Direct*: one change that one agent builds in one context window. Build it yourself, or brief one implementer (goal, context, constraints, done when, acceptance rows), then run *Review* and the repo's proof. Text that neither code nor an agent runs on (comments, documents for people) skips *Review*.
 - *Block*: three independent slices or more, a new data object, a change to who can see or do what, or a flow across several screens. Run the chain by reading `~/.agents/skills/<name>/SKILL.md` for each step in turn: `crux`, `to-spec`, `to-tickets`, `implement-spec`.
 
 *Direct* is the default and goes unannounced. When you choose *block*, or switch route mid-work, say so in the first sentence of your reply, with the fact that decided it, then keep going: that sentence is the user's veto point.
 
-Merge a *direct* PR of under 500 added lines yourself once its review has ended and its proofs are green, and tell the user in one line. A *block*'s PR, and any merge or command that deploys to production, wait for the user.
+Land a *direct* change yourself once its review has ended and its proofs are green, and tell the user in one line.
+- By default it lands on the default branch without a PR, whatever its size: commit in your worktree, rebase on the remote default branch, rerun the proofs when the rebase brought in new commits, then `git push origin HEAD:<default branch>`. This rule is the user's standing request for that commit and push. What a skill or doc puts in the PR goes in the commit message.
+- It lands through a PR when the project's `AGENTS.md` says `Landing: PR`, when the repo is a fork, or when its owner is someone other than the user (an organization included). A PR of 500 added lines or more waits for the user's go to merge.
+
+A *block* lands through a PR in every project. That PR, and any merge, push or command that deploys to production, wait for the user.
 
 ## Questions and decisions
 - Sort each decision you would put to the user into *ask* or *take*. *Ask* about goals, audience, scope, taste, trade-offs between the user's own priorities, and anything irreversible or outward-facing, each with your recommendation. *Take* the rest when your recommendation is cheap to reverse and follows from evidence or a settled decision: act on it, log it as *provisional*, and list it in one line the user can veto by naming it.
