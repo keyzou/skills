@@ -31,33 +31,42 @@ def available():
         return next(int(line.split()[1]) * 1024 for line in f if line.startswith('MemAvailable'))
 
 
-def used(unit):
-    """Memory the job's scope holds now, 0 when the scope is not there yet."""
+def scope_file(unit, name):
+    """Text of a cgroup file of the job's scope, None when the scope is gone or not there yet."""
     path = subprocess.run(['systemctl', '--user', 'show', '-p', 'ControlGroup', '--value', unit],
                           capture_output=True, text=True).stdout.strip()
     try:
-        with open(f'/sys/fs/cgroup{path}/memory.current') as f:
-            return int(f.read()) if path else 0
+        with open(f'/sys/fs/cgroup{path}/{name}') as f:
+            return f.read() if path else None
     except OSError:
-        return 0
+        return None
+
+
+def taken(unit):
+    """Memory of the job that MemAvailable no longer counts: all but its file cache, which the kernel can take back."""
+    stat = dict(line.split() for line in (scope_file(unit, 'memory.stat') or '').splitlines())
+    return int(stat.get('anon', 0)) + int(stat.get('shmem', 0))
 
 
 def jobs():
-    """Running jobs. Each holds a lock on its own file; a file nobody locks is left from a dead job."""
+    """Jobs with a process left. Each holds a lock on its file from before its scope exists; one that closed
+    the inherited lock, such as a daemon, still shows in the scope. Call with the admission lock held."""
     found = []
     for name in sorted(os.listdir(STATE)):
         if not name.endswith('.job'):
             continue
         path = os.path.join(STATE, name)
-        try:
-            with open(path) as f:
-                try:
-                    fcntl.flock(f, fcntl.LOCK_SH | fcntl.LOCK_NB)
-                    os.unlink(path)
-                except BlockingIOError:
-                    found.append(json.load(f))
-        except FileNotFoundError:
-            pass
+        with open(path) as f:
+            try:
+                fcntl.flock(f, fcntl.LOCK_SH | fcntl.LOCK_NB)
+                locked = False
+            except BlockingIOError:
+                locked = True
+            text = f.read()
+        if text and (locked or scope_file(json.loads(text)['unit'], 'cgroup.procs')):
+            found.append(json.loads(text))
+        else:
+            os.unlink(path)
     return found
 
 
@@ -65,8 +74,10 @@ def obstacle(need):
     """Why a job of this size cannot start now, or None."""
     running = jobs()
     if len(running) >= MAX_JOBS:
-        return f'{len(running)} jobs already run'
-    room = available() - sum(max(0, j['mem'] - used(j['unit'])) for j in running) - SPARE
+        return f'{len(running)} running already, heavy --list shows them'
+    # Jobs first, then the machine: what a job takes in between is counted twice, never missed.
+    promised = sum(max(0, j['mem'] - taken(j['unit'])) for j in running)
+    room = available() - promised - SPARE
     if room < need:
         return f'{max(0, room) / GB:.1f} GB free for a new job, {need / GB:.1f} needed'
     return None
@@ -74,13 +85,14 @@ def obstacle(need):
 
 def admit(need, cmd):
     """Wait for room, then record the job. Returns its unit and its locked file."""
-    unit, told = f'heavy-{os.getpid()}.scope', 0
+    name, told = f'heavy-{os.getpid()}-{os.urandom(3).hex()}', 0
+    unit = f'{name}.scope'
     with open(os.path.join(STATE, 'admission'), 'w') as gate:
         while True:
             fcntl.flock(gate, fcntl.LOCK_EX)
             why = obstacle(need)
             if not why:
-                job = open(os.path.join(STATE, f'{os.getpid()}.job'), 'w')
+                job = open(os.path.join(STATE, f'{name}.job'), 'w')
                 fcntl.flock(job, fcntl.LOCK_EX)
                 json.dump({'unit': unit, 'mem': need, 'cmd': shlex.join(cmd), 'cwd': os.getcwd(), 'since': time.time()}, job)
                 job.flush()
@@ -106,7 +118,7 @@ def main():
             fcntl.flock(gate, fcntl.LOCK_EX)
             running = jobs()
         for j in running:
-            print(f"{used(j['unit']) / GB:.1f} of {j['mem'] / GB:.1f} GB, {(time.time() - j['since']) / 60:.0f} min, {j['cwd']}: {j['cmd']}")
+            print(f"{int(scope_file(j['unit'], 'memory.current') or 0) / GB:.1f} of {j['mem'] / GB:.1f} GB, {(time.time() - j['since']) / 60:.0f} min, {j['cwd']}: {' '.join(j['cmd'].split())}")
         return 0
     if not cmd:
         ap.error('give a COMMAND after --')
@@ -118,27 +130,32 @@ def main():
         ap.error(f'--mem must be above 0 and at most {(total - SPARE) / GB:.0f} on this machine')
 
     unit, job = admit(need, cmd)
-    stopped = []
+    stopped, proc = [], None
 
-    def stop(signum, _):
-        stopped.append(signum)
-        subprocess.run(['systemctl', '--user', 'stop', unit], capture_output=True)
+    def stop(signum=None, _=None):
+        if signum:
+            stopped.append(signum)
+        if proc:
+            proc.terminate()  # before the scope exists, this is all there is to stop
+            subprocess.run(['systemctl', '--user', 'stop', unit], capture_output=True)
 
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
     with tempfile.NamedTemporaryFile('r', dir=STATE, suffix='.out') as out:
-        code = subprocess.run(
-            ['systemd-run', '--user', '--scope', '--quiet', '--collect', f'--unit={unit}',
+        proc = subprocess.Popen(
+            ['systemd-run', '--user', '--scope', '--quiet', '--collect', '--expand-environment=no', f'--unit={unit}',
              # Without OOMPolicy=continue, systemd stops the whole job when the kernel kills one process.
              '-p', f'MemoryMax={need}', '-p', 'MemorySwapMax=0', '-p', 'OOMPolicy=continue',
              '--', 'sh', '-c', INSIDE, 'heavy', out.name, *cmd],
             env={**os.environ, 'HEAVY_JOB': unit},
-            pass_fds=[job.fileno()]).returncode  # the job keeps the lock, and its place, if heavy is killed
+            pass_fds=[job.fileno()])  # the job keeps the lock, and its place, if heavy is killed
+        if stopped:
+            stop()  # the signal came while proc was starting
+        code = proc.wait()
         counters = out.read().split()
-    os.unlink(job.name)
     if len(counters) == 2:
         peak, kills = int(counters[0]), int(counters[1])
-        print(f'heavy: peak {peak / GB:.1f} of {a.mem:g} GB, Chromium not counted', file=sys.stderr)
+        print(f'heavy: peak {peak / GB:.1f} of {a.mem:g} GB, with file cache, without Chromium', file=sys.stderr)
         if kills:
             print(f'heavy: the kernel killed {kills} process(es) at the {a.mem:g} GB limit: '
                   'rerun with a larger --mem before reading the failures', file=sys.stderr)
