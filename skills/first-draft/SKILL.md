@@ -60,7 +60,7 @@ From the agreement to the merge, stop only for an *ask* or for a showing: when f
 1. Settle every Left out item: build it when the feature cannot be used without it, and file the others as follow-up tickets, each with its reason.
 2. Give every action of the try list, every Agreed row and every item you built its fast proof, and write the test's name beside it. One that only a screen shows is marked `screen` instead: play it once when no pass has played it, and that pass stands for it until step 6.
 3. Run *Review* (`AGENTS.md` › Delegating).
-4. Write the change up where `AGENTS.md` › Route lands a *direct* change: the commit message, or the PR body in a project that lands through PRs. It carries the Agreed table, what you built after the agreement, the follow-up list, and one line saying the heavy proof runs after the merge.
+4. Write the change up where `AGENTS.md` › Route lands a *direct* change: the commit message, or the PR body when it lands through one. It carries the Agreed table, what you built after the agreement, the follow-up list, and one line saying the heavy proof runs after the merge.
 5. Land it that way once the review has ended and the fast proof is green: this is the **merge** in the rest of this skill. One that deploys to production waits for its own go (`AGENTS.md` › Route). Then free the place the draft was served on.
 
 Done when the change is on the default branch and the notes name every Left out item as built or as a ticket.
@@ -76,13 +76,13 @@ Triage each red result, and write it in Times:
 - a fault of the test or of the environment is repaired, and the proof reruns;
 - a defect of the feature becomes a follow-up ticket with the failing output. A fix agent takes it as a *direct* route whose proof is the fast proof and the proof that went red; a fix that is a *block* or needs an *ask* stays a ticket for the user.
 
-A PR of this step that `AGENTS.md` › Route keeps for the user (its size, a deploy to production) stays open for their go.
+A change of this step that `AGENTS.md` › Route keeps for the user (a PR's size, a deploy to production) waits for their go.
 
-Done when every heavy proof has run, every fix agent has finished, and every red is repaired, fixed and merged, or a ticket or an open PR the report hands to the user.
+Done when every heavy proof has run, every fix agent has finished, and every red is repaired, fixed and merged, or a ticket or a waiting change the report hands to the user.
 
 ## 7. Report
 
-One message: the merged commit or PR, each follow-up ticket with its state, each PR waiting for the user's go, and what they have left to decide.
+One message: the merged commit or PR, each follow-up ticket with its state, each change waiting for the user's go, and what they have left to decide.
 
 Then append one JSON line to `~/.local/state/agents/first-draft/runs.jsonl`, so the experiment can be compared with the usual route:
 

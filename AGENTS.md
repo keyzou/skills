@@ -15,10 +15,10 @@ You choose the *route* of work that changes a repo, from what the repo shows bef
 *Direct* is the default and goes unannounced. When you choose *block*, or switch route mid-work, say so in the first sentence of your reply, with the fact that decided it, then keep going: that sentence is the user's veto point.
 
 Land a *direct* change yourself once its review has ended and its proofs are green, and tell the user in one line.
-- By default it lands on the default branch without a PR, whatever its size: commit in your worktree, rebase on the remote default branch, rerun the proofs when the rebase brought in new commits, then `git push origin HEAD:<default branch>`. This rule is the user's standing request for that commit and push. What a skill or doc puts in the PR goes in the commit message.
-- It lands through a PR when the project's `AGENTS.md` says `Landing: PR`, when the repo is a fork, or when its owner is someone other than the user (an organization included). A PR of 500 added lines or more waits for the user's go to merge.
+- By default it lands on the default branch without a PR, whatever its size: commit in your worktree, fetch, rebase on the remote default branch, rerun the proofs when the rebase brought in new commits, then `git push origin HEAD:<default branch>`. This rule is the user's standing request for that commit and push. What a skill or doc puts in the PR goes in the commit message.
+- It lands through a PR when the project's `AGENTS.md` says `Landing: PR`, when the repo is a fork (`gh repo view --json isFork`: its remotes may not show it), or when its owner is someone other than the user (an organization included). A PR of 500 added lines or more waits for the user's go to merge.
 
-A *block* lands through a PR in every project. That PR, and any merge, push or command that deploys to production, wait for the user.
+In every project, a *block* (its PR, or its integration branch when it has none) and any merge, push or command that deploys to production wait for the user's go.
 
 ## Questions and decisions
 - Sort each decision you would put to the user into *ask* or *take*. *Ask* about goals, audience, scope, taste, trade-offs between the user's own priorities, and anything irreversible or outward-facing, each with your recommendation. *Take* the rest when your recommendation is cheap to reverse and follows from evidence or a settled decision: act on it, log it as *provisional*, and list it in one line the user can veto by naming it.
