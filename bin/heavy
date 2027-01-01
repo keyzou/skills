@@ -10,7 +10,7 @@ jobs run. Any job that fits may start, in no set order. Inside heavy, a nested h
 
 COMMAND cannot pass --mem: the kernel kills its largest process there, and heavy says so at the end, since
 that looks like an ordinary failure. Chromium moves itself out of the limit: count its memory in --mem all the same.
-A waiting command can outlast a foreground tool call, so run heavy in the background.
+A waiting command can outlast a foreground tool call, so run heavy in the background. Needs Linux with systemd user units.
 """
 import argparse, fcntl, json, os, shlex, signal, subprocess, sys, tempfile, time
 
@@ -20,7 +20,7 @@ MAX_JOBS = int(os.environ.get('HEAVY_MAX', 3))
 STATE = os.path.join(os.environ.get('XDG_RUNTIME_DIR') or f'/run/user/{os.getuid()}', 'heavy')
 
 # Runs inside the scope, so it can still read the scope's counters after COMMAND ends.
-INSIDE = '''out=$1; shift; "$@"; code=$?
+INSIDE = '''out=$1; shift; env -- "$@"; code=$?
 dir=/sys/fs/cgroup$(cut -d: -f3- /proc/self/cgroup)
 { cat "$dir/memory.peak"; awk '/^oom_kill /{print $2}' "$dir/memory.events"; } > "$out" 2>/dev/null
 exit $code'''
@@ -122,7 +122,9 @@ def main():
         return 0
     if not cmd:
         ap.error('give a COMMAND after --')
-    if os.environ.get('HEAVY_JOB'):
+    with open('/proc/self/cgroup') as f:
+        nested = os.environ.get('HEAVY_JOB') or '/heavy-' in f.read()  # a wrapper may have cleared the environment
+    if nested:
         os.execvp(cmd[0], cmd)
     need = int(a.mem * GB)
     total = os.sysconf('SC_PHYS_PAGES') * os.sysconf('SC_PAGE_SIZE')

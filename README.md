@@ -80,5 +80,4 @@ Some skills read a per-repo decision log. `bin/decisions-path` prints its path (
 | `2password` | the 1Password CLI, `op` |
 | `omarchy`, `diagnose-crash` | an Omarchy machine; elsewhere they are skipped |
 | `bin/serve` | systemd user units and Tailscale |
-| `bin/heavy` | Linux with systemd user units |
 | `bin/t3-runs` | T3 Code |
