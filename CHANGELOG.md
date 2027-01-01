@@ -26,13 +26,13 @@ Five Emil Kowalski animation skills are gone: upstream merged them into `emil-de
 
 ### Design
 
-- **[Impeccable 4.13.21 → 4.13.22](https://github.com/pbakaus/impeccable/compare/skill-v4.13.21...skill-v4.13.22)** writes critiques in plain words, with every finding and no codes in the chat; IDs and scores move to the saved report. A design with an open P0 or P1 issue can no longer be rated Good. 4.13.23 is still a beta and was skipped.
+- **[Impeccable 4.13.21 → 4.13.22](https://github.com/pbakaus/impeccable/compare/skill-v4.13.21...skill-v4.13.22)** writes critiques in plain words, with every finding and its scores in the chat; finding IDs and severity codes move to the saved report. A design with an open P0 or P1 issue can no longer be rated Good. 4.13.23 is still a beta and was skipped.
 - **[Diagram Design](https://github.com/cathrynlavery/diagram-design/compare/aadb033...d11bed3)** adds punch cards and context maps. Its importers and exporters reject crafted files, and PNG and PDF exports only load Google Fonts from the network.
 
 ### What stayed local
 
 - All 25 Matt Pocock entries were checked against [558baad](https://github.com/mattpocock/skills/tree/558baad). Upstream left the customized skills (`grilling`, `implement-spec`, `to-spec`, `to-tickets`, `retro`) unchanged, so the local versions stay intact.
-- The private diagram style guide stays outside Git. `watch` matches upstream 0.3.2 apart from its local CPU dependency pin.
+- The private diagram style guide stays outside Git. The `watch` sources match upstream 0.3.2 apart from the local CPU dependency pin.
 - tstack, Taste, Interface Design and Vercel Agent Skills were already current. [Cursor Plugins](https://github.com/cursor/plugins/compare/3f7f415a...6806285b) advanced without changes to `reframe`.
 - New upstream skills were not installed: `find-me-a-prompt` (Emil).
 
